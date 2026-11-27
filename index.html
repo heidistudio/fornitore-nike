@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fornitore Nike per un giorno</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: una colonna da telefono, schermate a step come le fasi di una linea */
+  --ink:#0F2A24;        /* sfondo: verde abete notte */
+  --panel:#173A32;      /* carte */
+  --line:#2B5A4D;       /* bordi */
+  --paper:#FFF7EC;      /* testo */
+  --muted:#A8C4BA;      /* testo secondario */
+  --track:#FF5A4E;      /* accento: rosso Babbo Natale */
+  --mint:#5FD39B;       /* ok */
+  --bad:#FF4D6D;        /* difetto */
+  --warn:#F2C14E;
+  --display:"Archivo", "Arial Narrow", sans-serif;
+  --body:"Figtree", system-ui, -apple-system, sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--ink);color:var(--paper);font-family:var(--body);-webkit-font-smoothing:antialiased}
+body{display:flex;justify-content:center}
+.app{width:100%;max-width:520px;padding:20px 18px 40px;display:flex;flex-direction:column;gap:18px}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-family:var(--display);font-stretch:125%;font-weight:900;font-size:15px;letter-spacing:.06em;text-transform:uppercase}
+.brand span{color:var(--track)}
+.steps{display:flex;gap:6px}
+.steps i{width:22px;height:6px;border-radius:3px;background:var(--line);display:block}
+.steps i.on{background:var(--track)}
+.steps i.done{background:var(--mint)}
+h1,h2{font-family:var(--display);font-stretch:118%;font-weight:900;line-height:1.02;margin:0;text-wrap:balance}
+h1{font-size:44px;letter-spacing:-.01em}
+h2{font-size:32px}
+.kicker{font-family:var(--display);font-stretch:125%;font-weight:800;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--track);margin:0}
+p{margin:0;line-height:1.5;font-size:16px}
+.muted{color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.btn{appearance:none;border:0;border-radius:14px;padding:15px 18px;font-family:var(--display);font-stretch:118%;font-weight:800;font-size:17px;letter-spacing:.02em;background:var(--track);color:#1A0E08;cursor:pointer;width:100%}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--paper);border:1.5px solid var(--line)}
+.btn:focus-visible,.chip:focus-visible,.seg button:focus-visible,.sw:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.row{display:flex;gap:10px}
+.row > *{flex:1}
+.screen{display:none;flex-direction:column;gap:16px}
+.screen.on{display:flex}
+#stage{width:100%;height:300px;border-radius:20px;background:radial-gradient(120% 90% at 50% 20%,#1F5446 0%,#0F2A24 70%);touch-action:none;position:relative;overflow:hidden}
+#stage canvas{display:block;width:100%;height:100%}
+.snow{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(2px 2px at 120px 80px,#fff,transparent),radial-gradient(1.5px 1.5px at 200px 20px,#fff,transparent),radial-gradient(2px 2px at 280px 120px,#fff,transparent),radial-gradient(1.5px 1.5px at 60px 160px,#fff,transparent),radial-gradient(2px 2px at 340px 60px,#fff,transparent);background-size:380px 200px;opacity:.75;animation:snow 9s linear infinite}
+@keyframes snow{from{background-position:0 0}to{background-position:40px 200px}}
+.stagehint{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:12px;color:var(--muted);pointer-events:none}
+.list{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.list li{display:flex;gap:12px;align-items:flex-start}
+.num{font-family:var(--display);font-weight:900;font-stretch:125%;color:var(--track);font-size:18px;min-width:26px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:#1E4A3E;color:var(--muted)}
+/* Round 1 */
+.seg{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.seg button{appearance:none;border:1.5px solid var(--line);background:transparent;color:var(--paper);border-radius:10px;padding:10px 0;font-family:var(--display);font-weight:800;font-size:17px;cursor:pointer}
+.seg button.sel{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.line{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.st{background:#123129;border:1px solid var(--line);border-radius:12px;padding:8px 6px;display:flex;flex-direction:column;gap:6px;align-items:center;min-height:118px}
+.st b{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:center}
+.q{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;min-height:24px}
+.q i{width:9px;height:9px;border-radius:3px;background:var(--warn);display:block}
+.q.work i{background:var(--track)}
+.lbl{font-size:10px;color:var(--muted)}
+.clock{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;font-size:15px}
+.clock strong{font-family:var(--display);font-size:22px}
+table.res{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+table.res th{color:var(--muted);font-weight:600;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
+table.res th:first-child,table.res td:first-child{text-align:left}
+table.res td{text-align:right;padding:7px 4px;border-bottom:1px solid #22493F}
+table.res tr.best td{color:var(--mint);font-weight:700}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);align-items:center}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:5px;vertical-align:-1px}
+/* Round 2 */
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.hud div{background:#123129;border:1px solid var(--line);border-radius:12px;padding:8px 2px}
+.hud strong{display:block;font-family:var(--display);font-size:24px;font-variant-numeric:tabular-nums}
+.hud span{font-size:11px;color:var(--muted)}
+#belt{position:relative;height:150px;border-radius:16px;background:repeating-linear-gradient(90deg,#16392F 0 26px,#123129 26px 52px);border:1px solid var(--line);overflow:hidden}
+#belt .shoe{position:absolute;top:40px;width:76px;height:70px;border:0;background:transparent;padding:0;cursor:pointer}
+#belt .shoe svg{width:100%;height:100%;pointer-events:none}
+#belt .shoe.gone{opacity:0;transition:opacity .25s}
+#belt .end{position:absolute;right:0;top:0;bottom:0;width:6px;background:var(--bad);opacity:.6}
+#andon{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-stretch:125%;font-weight:900;font-size:30px;letter-spacing:.08em;pointer-events:none;opacity:0;transition:opacity .15s}
+#andon.on{opacity:1}
+#andon.ok{background:rgba(44,197,168,.25);color:var(--mint)}
+#andon.no{background:rgba(245,184,61,.22);color:var(--warn)}
+#andon.esc{background:rgba(255,77,109,.25);color:var(--bad)}
+/* Round 3 */
+.task{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #22493F}
+.task:last-child{border-bottom:0}
+.task p{font-size:15px;line-height:1.35}
+.task .min{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.toggle{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.toggle button{appearance:none;border:0;background:transparent;color:var(--muted);font-family:var(--body);font-weight:700;font-size:13px;padding:8px 9px;cursor:pointer}
+.toggle button.sel.i{background:var(--track);color:#1A0E08}
+.toggle button.sel.e{background:var(--mint);color:#06231D}
+.task.right{box-shadow:inset 4px 0 0 var(--mint);padding-left:10px}
+.task.wrong{box-shadow:inset 4px 0 0 var(--bad);padding-left:10px}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:96px 1fr 54px;gap:8px;align-items:center;font-size:13px}
+.bar .fill{height:16px;border-radius:6px;background:var(--track);transition:width .5s}
+.bar .fill.after{background:var(--mint)}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.chip{appearance:none;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;border:1.5px solid var(--line);background:transparent;color:var(--paper);border-radius:12px;padding:12px;font-family:var(--body);font-size:15px;cursor:pointer}
+.chip.sel{border-color:var(--mint);background:rgba(44,197,168,.12)}
+.chip small{color:var(--muted);font-size:13px}
+/* Finale */
+.sws{display:flex;flex-direction:column;gap:10px}
+.swrow{display:flex;align-items:center;gap:10px}
+.swrow span{font-size:13px;color:var(--muted);width:64px}
+.swrow .opts{display:flex;gap:8px;flex-wrap:wrap}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
+.sw.sel{border-color:var(--paper);box-shadow:0 0 0 2px var(--ink) inset}
+.score{display:flex;align-items:baseline;gap:10px}
+.score strong{font-family:var(--display);font-stretch:118%;font-weight:900;font-size:56px;color:var(--track);font-variant-numeric:tabular-nums;line-height:1}
+.badge{font-family:var(--display);font-stretch:125%;font-weight:900;text-transform:uppercase;letter-spacing:.08em;font-size:14px;background:var(--paper);color:var(--ink);padding:6px 10px;border-radius:8px;align-self:flex-start}
+.foot{font-size:12px;color:var(--muted);line-height:1.5}
+
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:13px;color:var(--muted);font-weight:600}
+.field{min-width:0}
+.field input{width:100%;min-width:0;appearance:none;border:1.5px solid var(--line);background:#123129;color:var(--paper);border-radius:12px;padding:13px 14px;font:inherit;font-size:16px}
+.field input:focus-visible{outline:3px solid var(--warn);outline-offset:1px}
+.turn{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 12px 6px 6px;font-weight:700;font-size:14px}
+.turn i{font-style:normal;background:var(--track);color:#1A0E08;border-radius:999px;padding:3px 9px;font-family:var(--display);font-weight:900;font-size:12px;letter-spacing:.06em}
+.opt{appearance:none;border:1.5px solid var(--line);background:transparent;color:var(--paper);border-radius:12px;padding:12px;font-family:var(--display);font-weight:800;font-size:18px;cursor:pointer}
+.opt.right{border-color:var(--mint);background:rgba(44,197,168,.18)}
+.opt.wrong{border-color:var(--bad);background:rgba(255,77,109,.15)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.code{font-family:var(--display);font-stretch:125%;font-weight:900;font-size:34px;letter-spacing:.2em;color:var(--paper);background:#123129;border:1.5px dashed var(--track);border-radius:14px;padding:10px;text-align:center}
+.err{color:var(--bad);font-size:13px;min-height:18px}
+/* Tabellone */
+body.host .app{max-width:1100px}
+body.host #stageWrap{display:none!important}
+.hostgrid{display:grid;grid-template-columns:minmax(260px,360px) 1fr;gap:18px;align-items:start}
+@media (max-width:760px){.hostgrid{grid-template-columns:1fr}}
+.rank{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+.rank li{display:grid;grid-template-columns:34px 1fr auto auto;gap:10px;align-items:center;background:#123129;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.rank li b{font-family:var(--display);font-weight:900;color:var(--muted)}
+.rank li .pts{font-family:var(--display);font-weight:900;font-size:20px;font-variant-numeric:tabular-nums}
+.rank li button{appearance:none;border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:18px}
+.podium{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;align-items:end;min-height:420px;position:relative}
+.pod{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;opacity:0;transform:translateY(30px);transition:opacity .6s,transform .6s}
+.pod.in{opacity:1;transform:none}
+.pod .nm{font-family:var(--display);font-stretch:118%;font-weight:900;font-size:24px;line-height:1.05;text-wrap:balance}
+.pod .who{font-size:14px;color:var(--muted)}
+.pod .blk{width:100%;border-radius:14px 14px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:14px;font-family:var(--display);font-weight:900;color:var(--ink)}
+.pod .blk span{font-size:56px;line-height:1}
+.pod .blk small{font-size:18px}
+.p1 .blk{height:240px;background:#F5C94A}
+.p2 .blk{height:180px;background:#D7DCE8}
+.p3 .blk{height:130px;background:#E39A5E}
+.card.nike{border-color:#C8102E;background:linear-gradient(180deg,rgba(200,16,46,.18),rgba(200,16,46,.06))}.card.nike p{margin:4px 0}.card.nike .src{font-size:12px;color:var(--muted)}
+.how{border:1px solid var(--warn);background:rgba(242,193,78,.08);border-radius:14px;padding:12px 14px}.how p{display:flex;justify-content:space-between;align-items:center;margin:0 0 6px}.how ol{margin:0;padding-left:20px}.how li{margin:4px 0}.pp{font-size:12px;font-weight:700;color:var(--ink);background:var(--warn);border-radius:99px;padding:2px 9px}.card.how{border-color:var(--line);background:var(--panel)}
+.hud{position:sticky;top:6px;z-index:4;display:flex;justify-content:space-between;background:var(--paper);color:var(--ink);border-radius:999px;padding:8px 18px;margin:6px 0;font-family:var(--display);font-size:17px;font-weight:700}.hud b{font-size:20px;font-weight:900;color:var(--track)}
+.balc{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;align-items:end;padding-top:10px;min-height:280px}
+.balc .takt{position:absolute;left:0;right:0;border-top:2px dashed var(--bad);z-index:2;pointer-events:none}.balc .takt span{position:absolute;right:0;top:-18px;font-size:11px;font-weight:700;color:var(--bad)}
+.col2{display:flex;flex-direction:column;justify-content:flex-end}.stack{display:flex;flex-direction:column;gap:2px}
+.blk2{position:relative;display:flex;align-items:center;justify-content:center;background:var(--mint);color:var(--ink);border-radius:6px;font-size:10.5px;line-height:1.15;text-align:center;overflow:hidden;min-height:36px}
+.col2.over .blk2{background:var(--bad);color:#fff}
+.blk2.mov{outline:2px dashed var(--paper);outline-offset:-4px;cursor:pointer}.blk2.sel{outline:3px solid var(--warn);outline-offset:-3px;filter:brightness(1.15)}
+.blk2 .mv{position:absolute;top:50%;transform:translateY(-50%);width:26px;height:30px;border:0;border-radius:6px;background:var(--ink);color:var(--paper);font-size:13px;padding:0;cursor:pointer}
+.blk2 .mv[data-d="-1"]{left:2px}.blk2 .mv[data-d="1"]{right:2px}.blk2 span{padding:0 4px}
+.col2 .lab{text-align:center;font-size:12px;margin-top:4px;height:38px;color:var(--muted)}.col2 .lab b{font-size:15px;color:var(--paper)}.col2.over .lab b{color:var(--bad)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.grid3 .opt{font-size:14px;padding:10px 4px}
+.seqslots{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.seqslots span{width:40px;height:44px;border:2px dashed var(--line);border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:18px}
+.seqslots span.f{border-style:solid;color:var(--ink)}.seqslots .R{background:var(--track);border-color:var(--track)}.seqslots .B{background:var(--warn);border-color:var(--warn)}.seqslots .K{background:var(--mint);border-color:var(--mint)}
+.step2{display:flex;gap:10px;align-items:flex-start}.step2 p{margin:0 0 2px}.n2{flex:none;width:26px;height:26px;border-radius:50%;background:var(--track);color:var(--ink);display:grid;place-items:center;font-weight:800}
+.ticket{display:grid;grid-template-columns:1.4fr .8fr .9fr;gap:6px;background:var(--paper);color:var(--ink);border-radius:12px;padding:12px;margin-top:10px}.ticket span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.6}.ticket b{font-family:var(--display);font-size:22px;font-weight:900;word-break:break-word}.ticket #code{letter-spacing:.12em;color:var(--track)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:5}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <div class="brand">Fornitore Nike <span>per un giorno</span></div>
+    <div class="steps" aria-label="Avanzamento"><i id="p0"></i><i id="p1"></i><i id="p2"></i><i id="p3"></i></div>
+  </header>
+  <div class="hud" id="hud" hidden><span>⏱ <b id="hT">0:00</b></span><span>Punti <b id="hP">0</b></span></div>
+
+  <div id="stageWrap"><div id="stage" aria-label="Sneaker 3D, trascina per ruotare"><div class="snow" aria-hidden="true"></div><div class="stagehint">Trascina per ruotare</div></div></div>
+
+  <!-- INTRO -->
+  <section class="screen on" id="s-intro">
+    <p class="kicker">Caso Nike · Cliente: Babbo Natale</p>
+    <h1>Gestite una fabbrica fornitrice di Nike</h1>
+    <p class="muted">Nike non produce da sola: affida le scarpe a fabbriche fornitrici e dal 2002 ci porta il sistema produttivo Toyota. Oggi la fabbrica la dirigete voi, e Babbo Natale ha appena ordinato le sneaker per i bambini. Tre sfide, come nelle fabbriche Nike: alla fine di ognuna scoprite cosa è successo davvero.</p>
+    <div class="card how">
+      <p><b>Come si gioca</b></p>
+      <ol>
+        <li>Scrivete il nome della squadra e nome e matricola di ogni giocatore (da 1 a 3).</li>
+        <li>Affrontate 3 sfide: in ognuna c'è un riquadro <b>«Cosa fare»</b> con i passi da seguire.</li>
+        <li>Ogni risposta giusta vale punti. In più c'è un <b>bonus velocità</b>: il cronometro parte quando iniziate e si ferma alla fine. Più siete veloci, più punti.</li>
+        <li>Alla fine dettate alle presentatrici punti, matricole e codice: vince chi ha più punti.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <ul class="list">
+        <li><span class="num">01</span><div><p><b>Lotti o flusso?</b></p><p class="muted">Flusso continuo · il caso pilota in Vietnam</p></div></li>
+        <li><span class="num">02</span><div><p><b>Il ritmo della linea</b></p><p class="muted">Takt time, heijunka e celle produttive</p></div></li>
+        <li><span class="num">03</span><div><p><b>Cambio modello in tempo record</b></p><p class="muted">SMED · nuovi modelli più veloci</p></div></li>
+      </ul>
+    </div>
+    <div class="card">
+      <p><b>La vostra squadra</b></p>
+      <div class="field"><label for="tn">Nome della squadra</label><input id="tn" maxlength="22" autocomplete="off" placeholder="Es. Team Flyknit"></div>
+      <div class="grid2">
+        <div class="field"><label for="pa">Giocatore A · nome</label><input id="pa" maxlength="14" autocomplete="off"></div>
+        <div class="field"><label for="ma">Matricola A</label><input id="ma" maxlength="10" inputmode="numeric" autocomplete="off"></div>
+        <div class="field"><label for="pb">Giocatore B (facoltativo)</label><input id="pb" maxlength="14" autocomplete="off"></div>
+        <div class="field"><label for="mb">Matricola B</label><input id="mb" maxlength="10" inputmode="numeric" autocomplete="off"></div>
+        <div class="field"><label for="pc">Giocatore C (facoltativo)</label><input id="pc" maxlength="14" autocomplete="off"></div>
+        <div class="field"><label for="mc">Matricola C</label><input id="mc" maxlength="10" inputmode="numeric" autocomplete="off"></div>
+      </div>
+      <p class="muted" style="font-size:13px">Le matricole servono per registrare la partecipazione: alla fine le dettate alle presentatrici.</p>
+      <p class="muted" style="font-size:14px">Si può giocare da soli o in squadra su un solo telefono. In squadra: A fa la sfida 1, B la sfida 2, la 3 si fa insieme. Ogni sfida si gioca una volta sola.</p>
+      <p class="err" id="err0"></p>
+    </div>
+    <button class="btn" id="go1">Via! Parte il cronometro</button>
+  </section>
+
+  <!-- ROUND 1 -->
+  <section class="screen" id="s-r1">
+    <span class="turn"><i>TOCCA A</i><span class="tA"></span></span>
+    <p class="kicker">Sfida 01 · Flusso continuo</p>
+    <h2>Lotti o flusso?</h2>
+    <p class="muted">Babbo Natale ordina 12 paia. La vostra fabbrica ha quattro fasi: taglio, cucitura, suola e controllo, 1 minuto a paio per fase. Scegliete quante paia passano insieme da una fase all'altra.</p>
+    <div class="how"><p><b>Cosa fare</b><span class="pp">in palio: 90 punti</span></p><ol><li>Scegliete una dimensione del lotto e premete <b>Avvia la linea</b>. Guardate dove si accumulano le paia in attesa.</li><li>Provate almeno <b>due lotti molto diversi</b> (es. il più grande e il più piccolo) e confrontate i tempi.</li><li>Rispondete alle due domande: <b>perché</b> succede, e un <b>calcolo</b> con un lotto che non potete provare.</li></ol></div>
+    <div class="card">
+      <p><b>Dimensione del lotto</b></p>
+      <div class="seg" id="seg"></div>
+      <div class="clock"><span>Minuto <strong id="clk">0</strong></span><span>Pronti <strong id="done">0</strong>/12</span></div>
+      <div class="line" id="line"></div>
+      <div class="legend"><span><i style="background:var(--track)"></i>In lavorazione</span><span><i style="background:var(--warn)"></i>In attesa (WIP)</span></div>
+      <button class="btn" id="run">Avvia la linea</button>
+    </div>
+    <div class="card">
+      <p><b>I tuoi risultati</b></p>
+      <table class="res"><thead><tr><th>Lotto</th><th>1° paio</th><th>Tutti</th><th>WIP max</th></tr></thead><tbody id="resb"><tr><td colspan="4" class="muted">Prova almeno due lotti diversi.</td></tr></tbody></table>
+      <p class="muted" id="r1msg">Suggerimento: confronta il lotto da 12 con il lotto da 1.</p>
+    </div>
+    <div class="card" id="quiz" hidden>
+      <p><b>Domanda 1 · Perché? (30 punti)</b></p>
+      <p>Ogni fase impiega sempre 1 minuto a paio. Allora perché con lotti piccoli il primo paio arriva al cliente molto prima?</p>
+      <div id="wopts" style="display:grid;gap:8px"></div>
+      <p class="muted" id="wmsg"></p>
+      <div id="calc" hidden>
+      <p><b>Domanda 2 · Calcolo (40 punti)</b></p>
+      <p>Con lotti da <b>3 paia</b> (non c'è tra i pulsanti: ragionate!), dopo quanti minuti sono pronte tutte le 12 paia?</p>
+      <p class="muted" style="font-size:14px">Aiuto: quanto impiega il primo lotto ad attraversare 4 fasi? E poi ogni quanto esce un lotto nuovo?</p>
+      <div class="grid2" id="qopts"></div>
+      <p class="muted" id="qmsg"></p>
+      </div>
+    </div>
+    <div class="card nike" id="nk1" hidden><p class="kicker">👟 Cosa è successo davvero in Nike</p><p>In una fabbrica pilota vicino a Ho Chi Minh City, ridisegnare il flusso dei materiali ha ridotto le scorte di <b>circa l'80%</b>. Meno lotti, meno pile di tomaie ferme.</p><p class="src">Fonte: Planet Lean, intervista a DJ Kim. Dato della sola fabbrica pilota.</p></div>
+    <button class="btn" id="go2" disabled>Avanti: il ritmo della linea</button>
+  </section>
+
+  <!-- ROUND 2 -->
+  <section class="screen" id="s-r2">
+    <span class="turn"><i>TOCCA A</i><span class="tB"></span></span>
+    <p class="kicker">Sfida 02 · Takt time e heijunka</p>
+    <h2>Il ritmo della linea</h2>
+    <p class="muted">Babbo Natale vuole <b>480 paia</b> in un turno di <b>8 ore</b>. La linea ha 4 postazioni in fila e ogni paio passa da tutte. La linea va veloce quanto la postazione più lenta.</p>
+    <div class="how"><p><b>Cosa fare</b><span class="pp">in palio: 120 punti</span></p><ol><li><b>Parte A:</b> calcolate il takt time, cioè ogni quanti secondi deve uscire un paio.</li><li><b>Parte B:</b> spostate le operazioni tra le postazioni finché tutte le colonne stanno <b>sotto la linea rossa</b> del takt.</li><li><b>Parte C:</b> scegliete l'ordine dei modelli (heijunka).</li></ol></div>
+    <div class="card" id="r2a">
+      <p><b>Parte A · Il takt time (20 punti)</b></p>
+      <p>8 ore = 28.800 secondi. Servono 480 paia. Ogni quanti secondi deve uscire un paio dalla linea?</p>
+      <div class="grid2" id="tq"></div>
+      <p class="muted" id="tmsg"></p>
+    </div>
+    <div class="card" id="r2b" hidden>
+      <p><b>Parte B · Bilanciate la linea (60 punti)</b></p>
+      <p class="muted" style="font-size:14px">Le operazioni sono in ordine di lavorazione, dall'alto in basso e da sinistra a destra. Si può passare alla postazione vicina <b>solo l'operazione sul bordo</b> (blocchi tratteggiati): toccatela, poi premete «Sposta».</p>
+      <div id="bal" class="balc"></div>
+      <div id="mvbar" style="margin:8px 0"></div>
+      <p id="balmsg" style="font-weight:600"></p>
+      <div class="grid2"><button class="btn ghost" id="reset2" type="button">Ricomincia</button><button class="btn" id="run2" type="button">Conferma</button></div>
+    </div>
+    <div class="card" id="r2res" hidden>
+      <p><b>Parte C · Heijunka (40 punti)</b></p>
+      <p>Ordine giornaliero di Babbo Natale: <b>240 running</b>, <b>160 basket</b>, <b>80 kids</b> (480 paia).</p>
+      <p><b>1.</b> Semplificate il rapporto: per quanto si può dividere 240 : 160 : 80?</p>
+      <div class="grid2" id="ratq"></div>
+      <p class="muted" id="ratmsg"></p>
+      <div id="seqbox" hidden>
+      <p><b>2.</b> Ora riempite le 6 caselle: una sequenza con quelle quantità, in cui <b>lo stesso modello non esce mai due volte di fila</b>. Così il mix resta regolare per tutto il giorno.</p>
+      <p class="muted" id="seqcnt" style="font-size:14px"></p>
+      <div class="seqslots" id="seq"></div>
+      <div class="grid3"><button type="button" class="opt" data-m="R">R · running</button><button type="button" class="opt" data-m="B">B · basket</button><button type="button" class="opt" data-m="K">K · kids</button></div>
+      <div class="grid2" style="margin-top:8px"><button type="button" class="btn ghost" id="seqdel">Cancella ultimo</button><button type="button" class="btn" id="seqok">Verifica</button></div>
+      <p class="err" id="seqerr"></p>
+      </div>
+      <p class="muted" id="r2txt"></p>
+    </div>
+    <div class="card nike" id="nk2" hidden><p class="kicker">👟 Cosa è successo davvero in Nike</p><p>Nei fornitori lean le lunghe linee sono diventate <b>celle con team polivalenti</b>, che si scambiano le operazioni come avete fatto voi. Risultati: <b>difetti −50%, lead time −40%, produttività +10–20%</b>.</p><p class="src">Fonte: Nike FY10–11 Sustainable Business Report, via AME 2012.</p></div>
+    <button class="btn" id="go3" disabled>Avanti: cambio modello</button>
+  </section>
+
+  <!-- ROUND 3 -->
+  <section class="screen" id="s-r3">
+    <span class="turn"><i>INSIEME</i><span class="tAB"></span></span>
+    <p class="kicker">Sfida 03 · SMED</p>
+    <h2>Cambio modello</h2>
+    <p class="muted">Babbo Natale ha finito le running e ora vuole le <b>kids</b>. Per cambiare modello bisogna cambiare lo <b>stampo della pressa</b> che forma le suole. Mentre si cambia, la pressa è ferma e non esce nessuna scarpa: oggi questo <b>set-up</b> dura <b>58 minuti</b>.</p>
+    <div class="card how" style="font-size:15px"><p><b>L'idea dello SMED</b></p>
+      <p style="display:block">Non tutte le operazioni del cambio hanno bisogno della pressa ferma:</p>
+      <ul style="margin:4px 0 0;padding-left:18px"><li><b style="color:var(--track)">Interna</b>: si può fare <b>solo a pressa ferma</b> .</li><li><b style="color:var(--mint)">Esterna</b>: si può fare <b>prima o dopo</b>, mentre la pressa sta ancora producendo running.</li></ul>
+      <p style="display:block;margin-top:6px">Come ai box di Formula 1: le gomme nuove sono già pronte prima che arrivi l'auto (esterna), a macchina ferma si fa solo il cambio vero e proprio (interna). Se le esterne si fanno a pressa in moto, la fermata dura solo il tempo delle interne.</p>
+    </div>
+    <div class="how"><p><b>Cosa fare</b><span class="pp">in palio: 95 punti</span></p><ol><li>Leggete le 8 operazioni del cambio. All'inizio sono tutte <b>Interne</b>, come oggi.</li><li>Per ognuna chiedetevi: «serve la pressa ferma?». Se no, toccate <b>Esterna</b>. La barra mostra subito quanto dura la fermata.</li><li>Premete <b>Verifica</b>: 10 punti per ogni scelta giusta. Poi scegliete i <b>miglioramenti</b> che accorciano le operazioni interne (+5 punti ciascuno).</li></ol></div>
+    <div class="card" id="tasks"></div>
+    <div class="card">
+      <div class="bars">
+        <div class="bar"><span>Oggi</span><div><div class="fill" style="width:100%"></div></div><span class="v">58'</span></div>
+        <div class="bar"><span>La tua linea</span><div><div class="fill after" id="barme" style="width:100%"></div></div><span class="v" id="vme">58'</span></div>
+      </div>
+      <button class="btn" id="check3">Verifica</button>
+    </div>
+    <div class="card" id="snell" hidden>
+      <p><b>Fase 3 dello SMED: snellisci le operazioni interne</b></p>
+      <div class="sws" id="ups"></div>
+      <p class="muted" id="r3msg"></p>
+    </div>
+    <div class="card nike" id="nk3" hidden><p class="kicker">👟 Cosa è successo davvero in Nike</p><p>Nei fornitori lean il tempo per avviare <b>un nuovo modello è sceso del 30%</b>. Non misura solo lo SMED, ma segue la stessa logica: preparare tutto prima e cambiare in fretta.</p><p class="src">Fonte: Nike FY10–11, via AME 2012.</p></div>
+    <button class="btn" id="go4" disabled>Avanti: crea la tua sneaker</button>
+  </section>
+
+  <!-- TABELLONE -->
+  <section class="screen" id="s-host">
+    <p class="kicker">Tabellone delle presentatrici</p>
+    <h2>Classifica dei fornitori</h2>
+    <div class="hostgrid">
+      <div class="card">
+        <div class="field"><label for="hn">Nome squadra</label><input id="hn" autocomplete="off"></div>
+        <div class="grid2">
+          <div class="field"><label for="hs">Punti</label><input id="hs" inputmode="numeric" autocomplete="off"></div>
+          <div class="field"><label for="hc">Codice</label><input id="hc" autocomplete="off" style="text-transform:uppercase"></div>
+        </div>
+        <p class="err" id="herr"></p>
+        <button class="btn" id="hadd">Aggiungi squadra</button>
+        <ol class="rank" id="rank"></ol>
+        <button class="btn ghost" id="hreset">Svuota classifica</button>
+        <p class="muted" style="font-size:13px">Le matricole arrivano da sole nelle Risposte del Google Modulo.</p>
+      </div>
+      <div class="card">
+        <button class="btn" id="hpod">Mostra il podio</button>
+        <div class="podium" id="podium"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINALE -->
+  <section class="screen" id="s-end">
+    <p class="kicker">Fine turno · ordine consegnato a Babbo Natale</p>
+    <h2>La vostra sneaker per i bambini</h2>
+    <div class="card">
+      <div class="score"><strong id="tot">0</strong><span class="muted">punti</span></div>
+      <span class="badge" id="badge"></span>
+      <p class="muted" id="sum"></p>
+      <p><b id="teamEnd"></b></p>
+      <div class="step2"><span class="n2">1</span><div><p><b>Registrate la presenza</b></p><p class="muted" style="font-size:14px">Si apre il modulo già compilato con nomi e matricole: toccate <b>Invia</b> in fondo alla pagina, poi tornate qui.</p></div></div>
+      <a class="btn" id="formBtn" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin:8px 0 14px">📋 Apri il modulo presenze</a>
+      <div class="step2" id="step2b" style="opacity:.4"><span class="n2">2</span><div><p><b>Entrate in classifica</b></p><p class="muted" style="font-size:14px" id="step2txt">Si sblocca dopo aver aperto il modulo.</p></div></div>
+      <div id="codeWrap" hidden>
+        <div class="ticket"><div><span>Squadra</span><b id="tkName"></b></div><div><span>Punti</span><b id="tkPts"></b></div><div><span>Codice</span><b id="code"></b></div></div>
+        <p class="muted" id="saveMsg" style="font-size:13px;margin-top:8px">Il codice dimostra che i punti sono quelli veri: senza codice giusto non si entra in classifica.</p>
+      </div>
+    </div>
+    <div class="card">
+      <p><b>Personalizza e fai uno screenshot</b></p>
+      <div class="sws" id="cfg"></div>
+    </div>
+    <div class="card">
+      <p><b>Cosa avete fatto, come Nike</b></p>
+      <ul class="list">
+        <li><span class="num">01</span><p>Flusso continuo: meno scorte in attesa. Nel pilota in Vietnam, scorte circa −80%.</p></li>
+        <li><span class="num">02</span><p>Takt time, heijunka e celle: nei fornitori lean difetti −50% e lead time −40%.</p></li>
+        <li><span class="num">03</span><p>SMED: cambi rapidi, lotti piccoli. In Nike nuovi modelli −30% di tempo.</p></li>
+      </ul>
+    </div>
+    <p class="foot">Progetto universitario per il corso di Gestione degli Impianti Industriali. La fabbrica del gioco e i suoi numeri sono inventati; i dati Nike nei riquadri sono reali. Non affiliato a Nike, Inc. La sneaker è un modello generico.</p>
+  </section>
+</main>
+
+<canvas id="confetti"></canvas>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const score={r1:0,r2:0,r3:0,quiz:0,speed:0};let t0=0,tEnd=0;const fmt=x=>Math.floor(x/60)+':'+String(x%60).padStart(2,'0');
+setInterval(()=>{if(!t0)return;const sec=Math.round(((tEnd||Date.now())-t0)/1000);$('hT').textContent=fmt(sec);$('hP').textContent=score.r1+score.quiz+score.r2+score.r3+score.speed;},500);
+const team={name:'',a:'',b:''};
+function code(name,pts){ // codice di verifica: FNV-1a su nome+punti
+  let h=2166136261;const str='lsl26|'+name.trim().toLowerCase()+'|'+pts;
+  for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}
+  return h.toString(36).toUpperCase().padStart(4,'0').slice(-4);
+}
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Navigazione ---------- */
+const screens=['s-intro','s-r1','s-r2','s-r3','s-end'];
+function show(id){
+  [...screens,'s-host'].forEach(s=>$(s).classList.toggle('on',s===id));
+  document.querySelector('.steps').style.visibility=id==='s-host'?'hidden':'visible';
+  const i=screens.indexOf(id);
+  for(let k=0;k<4;k++){const el=$('p'+k);el.className=k<i?'done':(k===i?'on':'');}
+  $('stageWrap').style.display=(id==='s-intro'||id==='s-end')?'block':'none';
+  window.scrollTo(0,0);
+  resize3d();
+}
+
+/* ---------- 3D sneaker ---------- */
+let renderer,scene,camera,shoe,mats={},dragging=false,lastX=0,rotV=0.006;
+const colors={upper:'#FFFFFF',sole:'#FFFFFF',laces:'#F7C8D0',accent:'#C6DEF1'};
+function init3d(){
+  if(!window.THREE){$('stage').innerHTML='<div class="stagehint" style="top:45%">Modello 3D non disponibile su questo dispositivo</div>';return;}
+  const st=$('stage');
+  renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  st.prepend(renderer.domElement);
+  scene=new THREE.Scene();
+  camera=new THREE.PerspectiveCamera(32,1,0.1,100);
+  camera.position.set(1.2,2.5,8.2);camera.lookAt(0,0.85,0);
+  renderer.localClippingEnabled=true;
+  scene.add(new THREE.HemisphereLight(0xffffff,0x2b3a35,0.55));scene.add(new THREE.AmbientLight(0xffffff,0.08));
+  const d=new THREE.DirectionalLight(0xffffff,0.75);d.position.set(4,8,5);scene.add(d);
+  const r=new THREE.DirectionalLight(0xff9a6b,0.35);r.position.set(-6,2,-4);scene.add(r);
+  const disc=new THREE.Mesh(new THREE.CircleGeometry(2.8,48),new THREE.MeshBasicMaterial({color:0x0f1230,transparent:true,opacity:.55}));
+  disc.rotation.x=-Math.PI/2;disc.position.y=-0.12;scene.add(disc);
+  shoe=buildShoe();scene.add(shoe);
+  st.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;st.setPointerCapture(e.pointerId);});
+  st.addEventListener('pointermove',e=>{if(!dragging)return;shoe.rotation.y+=(e.clientX-lastX)*0.012;lastX=e.clientX;});
+  const up=()=>{dragging=false;};st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
+  window.addEventListener('resize',resize3d);
+  resize3d();loop();
+}
+function mat(c,r){return new THREE.MeshStandardMaterial({color:c,roughness:r==null?0.6:r,metalness:0.02});}
+// ---- profilo della scarpa: x da -2 (tallone) a +2 (punta)
+const SB=0.5; // altezza del piano suola
+function hTop(x){ // altezza tomaia sopra la suola
+  const t=(x+2)/4; // 0 tallone, 1 punta
+  if(t<0.3) return 1.12+0.06*Math.sin(t/0.3*Math.PI/2);          // tallone basso (low-top)
+  if(t<0.66){const u=(t-0.3)/0.36;return 1.18-0.50*u*u*(3-2*u);}  // collo del piede
+  const u=(t-0.66)/0.34;return 0.68-0.30*Math.pow(u,1.5);          // avampiede e punta
+}
+function wid(x){ // mezza larghezza
+  const t=(x+2)/4;
+  if(t<0.15) return 0.46+0.9*t;
+  if(t<0.75) return 0.595+0.08*Math.sin((t-0.15)/0.6*Math.PI);
+  return 0.595-0.30*Math.pow((t-0.75)/0.25,2);
+}
+function footShape(sc,ext){ // impronta (piano xz) come Shape
+  const sh=new THREE.Shape(),n=48,pts=[];
+  for(let i=0;i<=n;i++){const x=-2+4*i/n;const r=Math.sqrt(Math.max(0,1-Math.pow(x/2.02,2)));pts.push([x,wid(x)*Math.pow(r,0.45)*sc+ext]);}
+  sh.moveTo(-2-ext,0);
+  pts.forEach(([x,w])=>sh.lineTo(x,w));
+  sh.quadraticCurveTo(2+ext*1.6,0.12,2+ext*1.6,0);
+  for(let i=n;i>=0;i--){const [x,w]=pts[i];sh.lineTo(x,-w);}
+  sh.quadraticCurveTo(-2-ext,-0.25,-2-ext,0);
+  return sh;
+}
+const LX=2.02,SE=2/2.6;
+const lift=X=>X>1.2?Math.pow((X-1.2)/0.9,2)*0.18:0;
+const sgnp=(v,e)=>Math.sign(v)*Math.pow(Math.abs(v),e);
+function surf(X,ny,nz){ // punto della tomaia: X lungo la scarpa, (ny,nz) sul cerchio della sezione
+  const r=Math.sqrt(Math.max(0,1-Math.pow(X/LX,2))),k=Math.pow(r,0.45);
+  const ky=Math.pow(r,X<0?0.28:0.45);const Y=SB+lift(X)+(ny>=0?sgnp(ny,SE)*hTop(X):ny*0.05)*ky;
+  const Z=sgnp(nz,SE)*wid(X)*k;
+  return [Y,Z];
+}
+const CLIP=[];function track(p){const w=p.clone();CLIP.push([w,p]);return w;}
+function pl(nx,ny,px,py){const n=new THREE.Vector3(nx,ny,0).normalize();return track(new THREE.Plane(n,-(n.x*px+n.y*py)));}
+function clipMat(c,r,planes){const m=mat(c,r);m.clippingPlanes=planes;m.side=THREE.DoubleSide;return m;}
+function buildShoe(){
+  const g=new THREE.Group();
+  mats.sole=mat(colors.sole,0.55);mats.upper=mat(colors.upper,0.5);mats.laces=mat(colors.laces,0.55);mats.accent=mat(colors.accent,0.4);
+  mats.extra=[];
+  const dark=mat('#1b1d22',0.9),gum=mat('#2a2b30',0.95),metal=new THREE.MeshStandardMaterial({color:'#c9ccd2',roughness:0.3,metalness:0.8});
+  // suola
+  const out=new THREE.ExtrudeGeometry(footShape(1.0,0.0),{depth:0.06,bevelEnabled:true,bevelThickness:0.03,bevelSize:0.03,bevelSegments:2,curveSegments:24});
+  out.rotateX(Math.PI/2);out.translate(0,0.09,0);
+  const mid=new THREE.ExtrudeGeometry(footShape(1.0,0.04),{depth:0.24,bevelEnabled:true,bevelThickness:0.06,bevelSize:0.04,bevelSegments:4,curveSegments:24});
+  mid.rotateX(Math.PI/2);mid.translate(0,0.44,0);
+  [out,mid].forEach(geo=>{const pa=geo.attributes.position;for(let i=0;i<pa.count;i++){pa.setY(i,pa.getY(i)+lift(pa.getX(i)));}geo.computeVertexNormals();});
+  g.add(new THREE.Mesh(out,gum));g.add(new THREE.Mesh(mid,mats.sole));
+  // tomaia
+  function shell(scale,material){
+    const geo=new THREE.SphereGeometry(1,120,72);const pa=geo.attributes.position;
+    for(let i=0;i<pa.count;i++){const x=pa.getX(i),y=pa.getY(i),z=pa.getZ(i);const r=Math.sqrt(Math.max(1e-6,1-x*x));
+      const X=x*LX*scale;const [Y,Z]=surf(x*LX,Math.max(-1,Math.min(1,y/r)),Math.max(-1,Math.min(1,z/r)));
+      pa.setXYZ(i,X,SB+(Y-SB)*scale,Z*scale);}
+    geo.computeVertexNormals();const m=new THREE.Mesh(geo,material);g.add(m);return m;
+  }
+  shell(1,mats.upper);
+  // contrafforte del tallone e puntale (stessa forma, ritagliata)
+  const heel=clipMat(colors.accent,0.4,[pl(-1,-0.75,-1.0,SB),track(new THREE.Plane(new THREE.Vector3(0,-1,0),SB+0.95))]);
+  const toe=clipMat(colors.accent,0.4,[pl(1,-0.9,1.25,SB)]);
+  mats.extra.push(heel,toe);
+  [heel,toe].forEach(m=>{m.polygonOffset=true;m.polygonOffsetFactor=-2;shell(1.012,m);});
+  // fascia perimetrale
+  const mg=[];for(let i=0;i<=80;i++){const a=i/80*Math.PI*2;const X=Math.cos(a)*LX*0.995;const [,Z]=surf(X,0,Math.sin(a)>=0?1:-1);mg.push(new THREE.Vector3(X+(Math.abs(Math.sin(a))<0.15?Math.sign(Math.cos(a))*0.03:0),SB+0.07+lift(X),Z*1.03));}
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(mg,true),160,0.045,8,true),mats.accent));
+  // collarino e apertura: la tomaia è tagliata da un piano inclinato sul tallone
+  const cutY=X=>SB+0.8+(X+2)*0.3; // sopra la tomaia per X>-0.7
+  const cx=-1.3,cy=cutY(cx);
+  const pts=[],xs=[];for(let i=0;i<=40;i++)xs.push(-2.02+i/40*1.5);
+  const findNy=X=>{let lo=-0.2,hi=1;if(surf(X,1,0)[0]<cutY(X))return null;for(let k=0;k<30;k++){const m=(lo+hi)/2;(surf(X,m,Math.sqrt(1-m*m))[0]>cutY(X))?hi=m:lo=m;}return lo;};
+  const side=[];xs.forEach(X=>{const ny=findNy(X);if(ny!=null)side.push([X,ny]);});
+  side.forEach(([X,ny])=>{const [Y,Z]=surf(X,ny,Math.sqrt(1-ny*ny));pts.push(new THREE.Vector3(X,Y,Z));});
+  for(let i=side.length-1;i>=0;i--){const [X,ny]=side[i];const [Y,Z]=surf(X,ny,Math.sqrt(1-ny*ny));pts.push(new THREE.Vector3(X,Y,-Z));}
+  mats.upper2=mat(colors.upper,0.5);
+  if(pts.length>6){g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,true),120,0.075,12,true),mats.upper2));}
+  const cutPlane=new THREE.Plane(new THREE.Vector3(0.3,-1,0).normalize(),0);{const n=cutPlane.normal;cutPlane.constant=-(n.x*(-2)+n.y*(SB+0.8));}
+  const cutW=track(cutPlane);mats.upper.clippingPlanes=[cutW];
+  const lining=mat('#2a2d33',0.95);lining.clippingPlanes=[cutW];lining.side=THREE.BackSide;
+  shell(0.985,lining);
+  // linguetta
+  const tgeo=new THREE.BoxGeometry(0.75,0.06,0.5,6,1,4);const tp=tgeo.attributes.position;for(let i=0;i<tp.count;i++){const z=tp.getZ(i);tp.setY(i,tp.getY(i)-z*z*0.6);}tgeo.computeVertexNormals();
+  const tongue=new THREE.Mesh(tgeo,mats.upper2);tongue.position.set(-0.72,cy+0.02,0);tongue.rotation.z=0.45;g.add(tongue);
+  // linguetta posteriore
+  const tab=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.36,0.26),mats.accent);tab.position.set(-2.07,SB+0.72,0);tab.rotation.z=-0.15;g.add(tab);
+  // occhielli e lacci
+  const ex=[0.62,0.34,0.06,-0.22,-0.5];
+  const ept=(x,sd)=>{const ny=0.93,nz=Math.sqrt(1-ny*ny);const [Y,Z]=surf(x,ny,nz);return new THREE.Vector3(x,Y+0.015,Z*sd);};
+  ex.forEach(x=>[1,-1].forEach(sd=>{const e=new THREE.Mesh(new THREE.TorusGeometry(0.04,0.016,8,16),metal);e.position.copy(ept(x,sd));e.rotation.x=Math.PI/2-sd*0.5;g.add(e);}));
+  const lace=(p1,p2,up)=>{const m=p1.clone().add(p2).multiplyScalar(0.5);m.y+=up==null?0.05:up;g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(p1,m,p2),12,0.028,8,false),mats.laces));};
+  for(let i=0;i<ex.length;i++){
+    if(i===0)lace(ept(ex[0],1),ept(ex[0],-1));
+    if(i<ex.length-1){lace(ept(ex[i],1),ept(ex[i+1],-1));lace(ept(ex[i],-1),ept(ex[i+1],1));}
+  }
+  const bp=ept(ex[ex.length-1],1).clone();bp.z=0;bp.y+=0.07;
+  [1,-1].forEach(sd=>{const r=new THREE.Mesh(new THREE.TorusGeometry(0.11,0.026,8,20),mats.laces);r.position.set(bp.x-0.02,bp.y+0.03,0.11*sd);r.rotation.set(Math.PI/2.2,0,sd*0.7);g.add(r);
+    lace(bp,new THREE.Vector3(bp.x+0.12,bp.y-0.32,0.3*sd),0.02);});
+  // pannello laterale (stessa forma della tomaia, ritagliata)
+  const wing=clipMat(colors.accent,0.45,[pl(-0.4,-2.1,-1.25,SB+0.78),pl(0,1,0,SB+0.16),pl(1,0,-1.3,0),pl(-1,0,0.85,0),pl(-1,-0.35,0.85,SB+0.2)]);
+  mats.extra.push(wing);wing.polygonOffset=true;wing.polygonOffsetFactor=-2;shell(1.008,wing);
+  // scanalatura e cucitura della suola
+  const gr=[];for(let i=0;i<=90;i++){const a=i/90*Math.PI*2;const X=Math.cos(a)*(LX+0.04);const r=Math.sqrt(Math.max(0,1-Math.pow(Math.min(1.99,Math.abs(X))/LX,2)));gr.push(new THREE.Vector3(X,0.3+lift(X),Math.sin(a)*(wid(X)*Math.pow(r,0.45)+0.085)));}
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(gr,true),180,0.012,6,true),mat('#b9bcc2',0.8)));
+  g.position.set(0.05,0.05,0);g.rotation.y=0.55;
+  return g;
+}
+function recolor(){if(!mats.upper)return;Object.keys(colors).forEach(k=>mats[k].color.set(colors[k]));(mats.extra||[]).forEach(m=>m.color.set(colors.accent));if(mats.upper2)mats.upper2.color.set(colors.upper);}
+function resize3d(){
+  if(!renderer)return;const st=$('stage');const w=st.clientWidth,h=st.clientHeight;if(!w||!h)return;
+  renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+}
+function loop(){
+  requestAnimationFrame(loop);
+  if($('stageWrap').style.display==='none')return;
+  if(!dragging&&!reduce)shoe.rotation.y+=rotV;
+  shoe.position.y=reduce?0:Math.sin(performance.now()/700)*0.05;
+  if(CLIP.length){shoe.updateMatrixWorld(true);CLIP.forEach(([w,l])=>w.copy(l).applyMatrix4(shoe.matrixWorld));}
+  renderer.render(scene,camera);
+}
+
+/* ---------- Sfida 1: lotti o flusso ---------- */
+const N=12,S=4,names=['Taglio','Cucitura','Suola','Controllo'],sizes=[12,6,4,2,1];
+let B=12,simTimer=null;const runs={};
+sizes.forEach(b=>{const x=document.createElement('button');x.textContent=b;x.type='button';x.setAttribute('aria-label','Lotto da '+b);if(b===B)x.className='sel';
+  x.onclick=()=>{if(simTimer)return;B=b;[...$('seg').children].forEach(c=>c.classList.toggle('sel',c===x));drawLine(-1);};$('seg').appendChild(x);});
+function plan(b){
+  const nb=N/b,st=[],fi=[];
+  for(let k=0;k<nb;k++){st[k]=[];fi[k]=[];
+    for(let s=0;s<S;s++){
+      const a=s===0?(k===0?0:fi[k-1][0]):Math.max(fi[k][s-1],k===0?0:fi[k-1][s]);
+      st[k][s]=a;fi[k][s]=a+b;}}
+  return {nb,st,fi,end:fi[nb-1][S-1],first:fi[0][S-1]};
+}
+function stateAt(p,b,t){ // per stazione: [in lavorazione, in attesa], finite
+  const work=Array(S).fill(0),wait=Array(S).fill(0);let done=0;
+  for(let k=0;k<p.nb;k++){
+    if(t>=p.fi[k][S-1]){done+=b;continue;}
+    for(let s=0;s<S;s++){
+      if(t>=p.st[k][s]&&t<p.fi[k][s]){work[s]+=b;break;}
+      if(s>0&&t>=p.fi[k][s-1]&&t<p.st[k][s]){wait[s]+=b;break;}
+    }
+  }
+  return {work,wait,done};
+}
+function drawLine(t){
+  const p=plan(B);const x=t<0?{work:[0,0,0,0],wait:[0,0,0,0],done:0}:stateAt(p,B,t);
+  $('line').innerHTML=names.map((n,s)=>`<div class="st"><b>${n}</b><span class="lbl">in lavoro</span><div class="q work">${'<i></i>'.repeat(x.work[s])}</div><span class="lbl">in attesa</span><div class="q">${'<i></i>'.repeat(x.wait[s])}</div></div>`).join('');
+  $('clk').textContent=Math.max(0,t);$('done').textContent=x.done;
+}
+drawLine(-1);
+$('run').onclick=()=>{
+  if(simTimer)return;const p=plan(B);let t=0,wipMax=0;
+  $('run').disabled=true;[...$('seg').children].forEach(c=>c.disabled=true);
+  const step=()=>{
+    const x=stateAt(p,B,t);const wip=x.work.reduce((a,c)=>a+c,0)+x.wait.reduce((a,c)=>a+c,0);
+    wipMax=Math.max(wipMax,wip);drawLine(t);
+    if(t>=p.end){clearInterval(simTimer);simTimer=null;$('run').disabled=false;[...$('seg').children].forEach(c=>c.disabled=false);
+      runs[B]={first:p.first,end:p.end,wip:wipMax};renderRuns();return;}
+    t++;
+  };
+  step();simTimer=setInterval(step,reduce?60:Math.max(60,1800/ (12+3*B)*4));
+};
+function renderRuns(){
+  const ks=Object.keys(runs).map(Number).sort((a,b)=>b-a);
+  const best=Math.min(...ks.map(k=>runs[k].end));
+  $('resb').innerHTML=ks.map(k=>`<tr class="${runs[k].end===best?'best':''}"><td>${k} paia</td><td>${runs[k].first}'</td><td>${runs[k].end}'</td><td>${runs[k].wip}</td></tr>`).join('');
+  if(ks.length>=2&&$('quiz').hidden){$('quiz').hidden=false;renderQuiz();}
+  if(ks.length>=2){const lo=Math.max(...ks),hi=Math.min(...ks);$('r1msg').innerHTML=`Lotto da ${lo}: primo paio dopo <b>${runs[lo].first}'</b>, tutte dopo <b>${runs[lo].end}'</b>. Lotto da ${hi}: primo paio dopo <b>${runs[hi].first}'</b>, tutte dopo <b>${runs[hi].end}'</b>. Ora rispondete: perché?`;}
+  else{$('r1msg').textContent='Ora provate un lotto molto diverso per confrontare.';}
+  score.r1=ks.length>=2?20:0;
+}
+
+let answered=false,wans=false;
+const why=[
+  {t:'Perché con lotti piccoli le fasi lavorano più velocemente',ok:false},
+  {t:'Perché il primo paio non deve aspettare che tutto il lotto sia finito prima di passare alla fase dopo',ok:true},
+  {t:'Perché con lotti piccoli ci sono meno paia da produrre in totale',ok:false},
+  {t:'Perché le fasi vengono fatte in un ordine diverso',ok:false}
+];
+function renderQuiz(){
+  $('wopts').innerHTML=why.map((w,i)=>`<button type="button" class="opt" data-i="${i}" style="text-align:left;font-size:15px">${w.t}</button>`).join('');
+  $('wopts').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    if(wans)return;wans=true;const ok=why[+b.dataset.i].ok;
+    b.classList.add(ok?'right':'wrong');$('wopts').children[1].classList.add('right');
+    score.quiz+=ok?30:0;
+    $('wmsg').innerHTML=(ok?'Esatto, +30. ':'No: il tempo per paio è sempre 1 minuto e le paia sono sempre 12. ')+'Con un lotto grande ogni paio <b>aspetta fermo</b> che anche gli altri del lotto siano lavorati: sono le scorte in attesa (WIP). Con il flusso continuo il paio passa subito alla fase dopo, e le fasi lavorano <b>in parallelo</b> su paia diverse.';
+    $('calc').hidden=false;renderCalc();});
+}
+function renderCalc(){
+  $('qopts').innerHTML=[24,15,36,21].map(v=>`<button type="button" class="opt" data-v="${v}">${v} min</button>`).join('');
+  $('qopts').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    if(answered)return;answered=true;const ok=+b.dataset.v===21;
+    b.classList.add(ok?'right':'wrong');$('qopts').querySelector('[data-v="21"]').classList.add('right');
+    score.quiz+=ok?40:0;
+    $('qmsg').innerHTML=(ok?'Esatto, +40 punti. ':'Era 21 minuti. ')+'Il primo lotto attraversa 4 fasi da 3 minuti (4 × 3 = 12), poi i 3 lotti successivi escono uno ogni 3 minuti: 12 + 3 × 3 = 21. In generale: tempo totale = 12 + 3 × lotto.';
+    $('go2').disabled=false;$('nk1').hidden=false;});
+}
+
+/* ---------- Sfida 2: takt time ---------- */
+const TAKT=60;
+const OPS=[{n:'Taglia tomaia',t:20},{n:'Fustella',t:25},{n:'Cuci tomaia',t:30},{n:'Occhielli',t:15},{n:'Linguetta',t:20},{n:'Incolla suola',t:25},{n:'Pressa',t:15},{n:'Rifinitura',t:20},{n:'Controllo',t:25},{n:'Imballa',t:15}];
+const START=[3,2,4,1]; // quante operazioni per postazione all'inizio
+let cut=[],done2=false; // cut[i] = indice della prima operazione della postazione i
+function initCut(){cut=[0];let k=0;for(let i=0;i<3;i++){k+=START[i];cut.push(k);}cut.push(OPS.length);}
+initCut();
+const stOps=i=>OPS.slice(cut[i],cut[i+1]);
+const sum=a=>a.reduce((x,e)=>x+e.t,0);
+const PX=2.6; // pixel per secondo
+let sel=null; // {i, d}: postazione e direzione possibile
+function renderBal(){
+  const tots=[0,1,2,3].map(i=>sum(stOps(i)));const mx=Math.max(...tots);
+  $('bal').innerHTML=`<div class="takt" style="bottom:${TAKT*PX+42}px"><span>takt 60 s</span></div>`+[0,1,2,3].map(i=>{
+    const ops=stOps(i),tt=tots[i],over=tt>TAKT;
+    const blocks=ops.map((o,j)=>{let d=0;
+      if(!done2&&ops.length>1){if(j===0&&i>0)d=-1;if(j===ops.length-1&&i<3)d=1;}
+      const isSel=sel&&sel.i===i&&sel.d===d&&d!==0;
+      return `<div class="blk2 ${d?'mov':''} ${isSel?'sel':''}" ${d?`data-i="${i}" data-d="${d}" role="button" tabindex="0"`:''} style="height:${o.t*PX}px"><span>${o.n}<br><b>${o.t}s</b></span></div>`;}).join('');
+    return `<div class="col2 ${over?'over':''}"><div class="stack">${blocks}</div><div class="lab"><b>${tt}s</b><br>Post. ${i+1}</div></div>`;}).join('');
+  $('bal').querySelectorAll('.blk2.mov').forEach(b=>b.onclick=()=>{sel={i:+b.dataset.i,d:+b.dataset.d};renderBal();});
+  if(sel&&!done2){const o=sel.d<0?OPS[cut[sel.i]]:OPS[cut[sel.i+1]-1];const to=sel.i+sel.d;
+    $('mvbar').innerHTML=`<button type="button" class="btn" id="mvgo">${sel.d<0?'◀ ':''}Sposta «${o.n}» alla postazione ${to+1}${sel.d>0?' ▶':''}</button>`;
+    $('mvgo').onclick=()=>{if(sel.d<0)cut[sel.i]++;else cut[sel.i+1]--;sel=null;renderBal();};}
+  else $('mvbar').innerHTML=done2?'':'<p class="muted" style="font-size:14px;margin:0">Toccate un blocco tratteggiato per spostarlo.</p>';
+  const pairs=Math.floor(28800/mx);
+  $('balmsg').innerHTML=mx>TAKT?`<span style="color:var(--bad)">Collo di bottiglia: postazione ${tots.indexOf(mx)+1} con ${mx} s. Così uscite solo ${pairs} paia su 480.</span>`:`<span style="color:var(--mint)">Tutte sotto il takt: ${pairs} paia per turno ≥ 480. Premete Conferma.</span>`;
+}
+$('tq').innerHTML=[16,60,480,30].map(v=>`<button type="button" class="opt" data-v="${v}">${v} s</button>`).join('');
+let tans=false;
+$('tq').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(tans)return;tans=true;const ok=+b.dataset.v===60;
+  b.classList.add(ok?'right':'wrong');$('tq').querySelector('[data-v="60"]').classList.add('right');if(ok)score.r2+=20;
+  $('tmsg').innerHTML=(ok?'Esatto, +20. ':'Era 60 secondi. ')+'Takt = tempo disponibile / domanda = 28.800 / 480 = <b>60 s</b>. È il ritmo che chiede il cliente: nessuna postazione deve superarlo.';
+  $('r2b').hidden=false;renderBal();});
+$('reset2').onclick=()=>{if(done2)return;initCut();sel=null;renderBal();};
+$('run2').onclick=()=>{
+  if(done2)return;done2=true;renderBal();
+  const tots=[0,1,2,3].map(i=>sum(stOps(i)));const mx=Math.max(...tots);const tot=sum(OPS);const eff=Math.round(tot/(4*mx)*100);
+  score.r2+=(mx<=TAKT?40:0)+Math.round(Math.min(eff,100)/100*20);
+  $('balmsg').innerHTML=(mx<=TAKT?`<span style="color:var(--mint)">Linea bilanciata!</span> `:`<span style="color:var(--bad)">La linea non regge il takt.</span> `)+`<span style="font-weight:400">Postazione più lenta: ${mx} s. Efficienza ${eff}% (= ${tot} s di lavoro / 4 postazioni × ${mx} s). Più le colonne sono alte uguali, meno tempo si perde ad aspettare.</span>`;
+  $('run2').textContent='Confermato';$('run2').disabled=true;$('reset2').disabled=true;$('r2res').hidden=false;
+  let seq=[],sdone=false;const MAXS=6,NEED={R:3,B:2,K:1};
+  const drawSeq=()=>{$('seq').innerHTML=Array.from({length:6},(_,i)=>`<span class="${seq[i]?'f '+seq[i]:''}">${seq[i]||''}</span>`).join('');
+    const c={R:0,B:0,K:0};seq.forEach(x=>c[x]++);$('seqcnt').innerHTML=['R','B','K'].map(m=>`${m}: <b style="color:${c[m]>NEED[m]?'var(--bad)':c[m]===NEED[m]?'var(--mint)':'inherit'}">${c[m]}/${NEED[m]}</b>`).join(' · ');};
+  $('ratq').innerHTML=['3 : 2 : 1','2 : 1 : 1','3 : 1 : 1','2 : 2 : 1'].map((v,i)=>`<button type="button" class="opt" data-i="${i}">${v}</button>`).join('');
+  let rans=false;$('ratq').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(rans)return;rans=true;const ok=+b.dataset.i===0;
+    b.classList.add(ok?'right':'wrong');$('ratq').children[0].classList.add('right');if(ok)score.r2+=15;
+    $('ratmsg').innerHTML=(ok?'Esatto, +15. ':'Era 3 : 2 : 1. ')+'Dividendo tutto per 80: 240/80 = 3 running, 160/80 = 2 basket, 80/80 = 1 kids. Quindi la sequenza minima ha <b>6 paia</b>.';
+    $('seqbox').hidden=false;drawSeq();});
+  $('r2res').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{if(sdone||seq.length>=MAXS)return;seq.push(b.dataset.m);$('seqerr').textContent='';drawSeq();});
+  $('seqdel').onclick=()=>{if(sdone)return;seq.pop();drawSeq();};
+  $('seqok').onclick=()=>{
+    if(sdone)return;if(seq.length<6){$('seqerr').textContent='Riempite tutte e 6 le caselle.';return;}
+    const c={R:0,B:0,K:0};seq.forEach(x=>c[x]++);
+    const prop=c.R===3&&c.B===2&&c.K===1;
+    let adj=false;for(let i=0;i<6;i++)if(seq[i]===seq[(i+1)%6])adj=true;
+    sdone=true;$('seqok').disabled=true;$('seqdel').disabled=true;
+    let pts=0,why='';
+    if(prop&&!adj){pts=25;why='Perfetto, +25!';}
+    else if(prop){pts=10;why='Quantità giuste, ma lo stesso modello esce due volte di fila (controllate anche l\'ultima e la prima casella, perché la sequenza ricomincia). +10.';}
+    else{why='Le quantità non sono 3 running, 2 basket e 1 kids.';}
+    score.r2+=pts;
+    $('r2txt').innerHTML=why+' Una soluzione: <b>R B R K R B</b>. Le 3 running stanno a posti alterni, così non si toccano mai. Ripetuta 80 volte al giorno (un ciclo ogni 6 minuti) dà esattamente 480 paia: ogni modello è sempre disponibile e i fornitori ricevono richieste regolari, senza giornate intere di sole running.';
+    $('go3').disabled=false;$('nk2').hidden=false;
+  };
+};
+
+/* ---------- Sfida 3: SMED ---------- */
+const tasks=[
+  {t:'Prendere dal magazzino lo stampo della suola kids',m:6,ext:true},
+  {t:'Preparare tomaie e lacci del nuovo modello',m:12,ext:true},
+  {t:'Portare la scheda tecnica nuova vicino alla pressa',m:8,ext:true},
+  {t:'Fermare la pressa e smontare lo stampo running',m:7,ext:false},
+  {t:'Montare e regolare lo stampo kids',m:6,ext:false},
+  {t:'Pulire la pressa dalla colla',m:9,ext:false},
+  {t:'Riportare lo stampo running in magazzino',m:5,ext:true},
+  {t:'Produrre un paio di prova e controllarlo',m:5,ext:false}
+];
+const choice=tasks.map(()=>false); // false = interno
+const ups=[
+  {t:'Attacchi rapidi per lo stampo',d:'Montaggio da 6 a 2 minuti',idx:4,to:2,on:false},
+  {t:'Carrello porta-stampi accanto alla pressa',d:'Smontaggio da 7 a 3 minuti',idx:3,to:3,on:false},
+  {t:'Piastre antiaderenti',d:'Pulizia da 9 a 4 minuti',idx:5,to:4,on:false}
+];
+let checked=false,base3=0;
+function internal(){
+  return tasks.reduce((a,x,i)=>{if(choice[i])return a;const u=ups.find(u=>u.idx===i&&u.on);return a+(u?u.to:x.m);},0);
+}
+function renderTasks(){
+  $('tasks').innerHTML=tasks.map((x,i)=>{
+    const cls=checked?(choice[i]===x.ext?'right':'wrong'):'';
+    return `<div class="task ${cls}"><div><p>${x.t}</p><span class="min">${x.m} min</span></div><div class="toggle" role="group" aria-label="${x.t}"><button type="button" data-i="${i}" data-v="0" class="i ${!choice[i]?'sel':''}">Interna</button><button type="button" data-i="${i}" data-v="1" class="e ${choice[i]?'sel':''}">Esterna</button></div></div>`;
+  }).join('');
+  $('tasks').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(checked)return;choice[+b.dataset.i]=b.dataset.v==='1';renderTasks();bar();});
+}
+function bar(){const v=internal();$('vme').textContent=v+"'";$('barme').style.width=(v/58*100)+'%';}
+$('check3').onclick=()=>{
+  if(checked)return;checked=true;
+  const right=tasks.filter((x,i)=>choice[i]===x.ext).length;
+  // dopo la verifica si applica la classificazione corretta
+  tasks.forEach((x,i)=>{choice[i]=x.ext;});
+  renderTasks();bar();base3=right*10;score.r3=base3;
+  $('check3').disabled=true;$('check3').textContent=`${right} risposte giuste su 8 · ora la linea usa quelle corrette`;
+  $('snell').hidden=false;renderUps();
+};
+function renderUps(){
+  $('ups').innerHTML=ups.map((u,i)=>`<button type="button" class="chip ${u.on?'sel':''}" data-i="${i}"><span>${u.t}<br><small>${u.d}</small></span><span>${u.on?'✓':'+'}</span></button>`).join('');
+  $('ups').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const u=ups[+c.dataset.i];u.on=!u.on;renderUps();bar();upd3();});
+  upd3();
+}
+function upd3(){
+  const v=internal();const red=Math.round((1-v/58)*100);
+  $('r3msg').innerHTML=`Cambio modello: da 58 a <b>${v} minuti</b> a macchina ferma (−${red}%). Separare interno ed esterno, convertire, snellire: sono le tre fasi dello SMED.`;
+  score.r3=base3+ups.filter(u=>u.on).length*5;
+  $('go4').disabled=false;$('nk3').hidden=false;
+}
+renderTasks();bar();
+
+/* ---------- Finale ---------- */
+const palette={
+  upper:['#FFFFFF','#F7C8D0','#C9E4DE','#C6DEF1','#DBCDF0','#FAEDCB','#F2D0B5','#C8102E','#1F7A4D','#0F2A24'],
+  sole:['#FFFFFF','#FAEDCB','#F7C8D0','#C6DEF1','#0F2A24','#E8D2B0'],
+  laces:['#FFFFFF','#F7C8D0','#C6DEF1','#DBCDF0','#C8102E','#0F2A24'],
+  accent:['#FFFFFF','#F7C8D0','#C9E4DE','#C6DEF1','#DBCDF0','#FAEDCB','#F2D0B5','#C8102E','#1F7A4D','#0F2A24']
+};
+const labels={upper:'Tomaia',sole:'Suola',laces:'Lacci',accent:'Dettagli'};
+function renderCfg(){
+  $('cfg').innerHTML=Object.keys(palette).map(k=>`<div class="swrow"><span>${labels[k]}</span><div class="opts">${palette[k].map(c=>`<button type="button" class="sw ${colors[k]===c?'sel':''}" style="background:${c}" data-k="${k}" data-c="${c}" aria-label="${labels[k]} ${c}"></button>`).join('')}</div></div>`).join('');
+  $('cfg').querySelectorAll('.sw').forEach(b=>b.onclick=()=>{colors[b.dataset.k]=b.dataset.c;recolor();renderCfg();});
+}
+function finale(){
+  tEnd=Date.now();const sec=Math.round((tEnd-t0)/1000);score.speed=Math.max(0,Math.round(150-sec/4));
+  const tot=score.r1+score.quiz+score.r2+score.r3+score.speed;$('tot').textContent=tot;
+  $('teamEnd').textContent=team.name+' · '+[team.a,team.b,team.c].filter(Boolean).join(', ');const mats=[team.ma,team.mb,team.mc].filter(Boolean);$('code').textContent=code(team.name,tot);$('tkName').textContent=team.name;$('tkPts').textContent=tot;
+  $('badge').textContent=tot>=320?'Sensei Toyota':tot>=200?'Capo linea Nike':'Stagista lean';
+  $('sum').textContent=`Flusso ${score.r1+score.quiz} · Takt ${score.r2} · SMED ${score.r3} · Velocità ${score.speed} (tempo ${fmt(sec)})`;
+  const F='https://docs.google.com/forms/d/e/1FAIpQLSex3PrKMfgtOiz7gIl4noNzt2dnEgggZDPbc43ggPYjp4GMIA/viewform?usp=pp_url';
+  const e=encodeURIComponent;
+  $('formBtn').href=F+'&entry.443842094='+e(team.name+' · '+tot+' punti · tempo '+fmt(sec))+'&entry.325960685='+e([team.a,team.b,team.c].filter(Boolean).join(', '))+'&entry.4627557='+e(mats.join(', '));
+  $('formBtn').onclick=()=>{setTimeout(()=>{$('codeWrap').hidden=false;$('step2b').style.opacity=1;$('step2txt').innerHTML='Alzate la mano e <b>mostrate questo biglietto</b> alle presentatrici: lo inseriscono nel tabellone per il podio.';$('formBtn').textContent='✓ Modulo aperto · riaprilo se non hai inviato';},400);};
+  renderCfg();
+}
+
+/* ---------- Pulsanti ---------- */
+$('go1').onclick=()=>{
+  team.name=$('tn').value.trim();team.a=$('pa').value.trim();team.b=$('pb').value.trim();team.c=$('pc').value.trim();
+  team.ma=$('ma').value.trim();team.mb=$('mb').value.trim();team.mc=$('mc').value.trim();
+  if(!team.name||!team.a){$('err0').textContent='Scrivete il nome della squadra e almeno un giocatore.';return;}
+  const okM=m=>/^\d{5,10}$/.test(m);
+  const pl=[[team.a,team.ma],[team.b,team.mb],[team.c,team.mc]];
+  if(pl.some(([n,m])=>(n&&!okM(m))||(!n&&m))){$('err0').textContent='Ogni giocatore deve avere una matricola valida (solo numeri).';return;}
+  const B=team.b||team.c||team.a;
+  document.querySelectorAll('.tA').forEach(e=>e.textContent=team.a);
+  document.querySelectorAll('.tB').forEach(e=>e.textContent=B);
+  document.querySelectorAll('.tAB').forEach(e=>e.textContent=[team.a,team.b,team.c].filter(Boolean).join(', '));
+  if(!team.b&&!team.c)document.querySelectorAll('.turn i').forEach(e=>{if(e.textContent==='INSIEME')e.textContent='TOCCA A';});
+  t0=Date.now();$('hud').hidden=false;
+  show('s-r1');};
+$('go2').onclick=()=>show('s-r2');
+$('go3').onclick=()=>show('s-r3');
+$('go4').onclick=()=>{finale();show('s-end');};
+
+/* ---------- Tabellone ---------- */
+const KEY='lsl-classifica';
+let teams=[];try{teams=JSON.parse(localStorage.getItem(KEY)||'[]');}catch(e){teams=[];}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(teams));}catch(e){}};
+const sorted=()=>teams.slice().sort((a,b)=>b.pts-a.pts||a.t-b.t);
+function renderRank(){
+  $('rank').innerHTML=sorted().map((t,i)=>`<li><b>${i+1}</b><span>${esc(t.name)}</span><span class="pts">${t.pts}</span><button type="button" data-t="${t.t}" aria-label="Rimuovi ${esc(t.name)}">×</button></li>`).join('');
+  $('rank').querySelectorAll('button').forEach(b=>b.onclick=()=>{teams=teams.filter(t=>t.t!==+b.dataset.t);save();renderRank();});
+}
+$('hadd').onclick=()=>{
+  const name=$('hn').value.trim(),pts=parseInt($('hs').value,10),c=$('hc').value.trim().toUpperCase();
+  if(!name||isNaN(pts)||!c){$('herr').textContent='Compila nome, punti e codice.';return;}
+  if(code(name,pts)!==c){$('herr').textContent='Codice non valido: controlla nome e punti come sul telefono.';return;}
+  if(teams.some(t=>t.name.toLowerCase()===name.toLowerCase())){$('herr').textContent='Questa squadra è già in classifica.';return;}
+  teams.push({name,pts,t:Date.now()});save();renderRank();
+  $('herr').textContent='';$('hn').value='';$('hs').value='';$('hc').value='';$('hn').focus();
+};
+$('hreset').onclick=()=>{if($('hreset').dataset.sure){teams=[];save();renderRank();$('podium').innerHTML='';$('hreset').textContent='Svuota classifica';delete $('hreset').dataset.sure;}
+  else{$('hreset').dataset.sure='1';$('hreset').textContent='Tocca di nuovo per confermare';}};
+$('hpod').onclick=()=>{
+  const top=sorted().slice(0,3);if(!top.length){$('herr').textContent='Aggiungi almeno una squadra.';return;}
+  const order=[[top[1],2],[top[0],1],[top[2],3]];
+  $('podium').innerHTML=order.map(([t,n])=>t?`<div class="pod p${n}" id="pod${n}"><div class="nm">${esc(t.name)}</div><div class="blk"><span>${n}</span><small>${t.pts} pt</small></div></div>`:'<div></div>').join('');
+  [3,2,1].forEach((n,i)=>setTimeout(()=>{const el=$('pod'+n);if(el)el.classList.add('in');if(n===1)confetti();},reduce?0:600+i*1100));
+};
+function confetti(){
+  if(reduce)return;const cv=$('confetti'),cx=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;
+  const cols=['#C8102E','#5FD39B','#F2C14E','#FFFFFF','#FF5A4E'];
+  const ps=Array.from({length:160},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*0.5,vx:(Math.random()-.5)*2,vy:2+Math.random()*3,r:Math.random()*6.28,c:cols[Math.random()*5|0]}));
+  const t0=performance.now();
+  (function f(now){cx.clearRect(0,0,cv.width,cv.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=.1;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-5,-3,10,6);cx.restore();});
+    if(now-t0<4000)requestAnimationFrame(f);else cx.clearRect(0,0,cv.width,cv.height);})(t0);
+}
+function route(){if(location.hash==='#classifica'){document.body.classList.add('host');renderRank();show('s-host');}}
+window.addEventListener('hashchange',route);
+
+try{init3d();}catch(e){$('stage').innerHTML='<div class="stagehint" style="top:45%">Modello 3D non disponibile</div>';}
+show('s-intro');route();
+})();
+</script>
+</body>
+</html>
