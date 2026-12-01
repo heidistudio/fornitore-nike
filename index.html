@@ -250,6 +250,28 @@ body{background:#2D5F78!important}
 .poster .pl{background:linear-gradient(180deg,#FFA6C6,#F06A9F)!important;box-shadow:0 6px 0 #B0436F!important}
 .poster{background:radial-gradient(70% 60% at 50% 30%,rgba(255,143,184,.25),transparent 70%),radial-gradient(120% 90% at 50% 20%,#1F5446 0%,#0F2A24 70%)!important}
 h1 em,.pinkt{color:var(--pink);font-style:normal}
+
+/* ---------- Leggibilità ---------- */
+:root{--muted:#D6E6E0}
+p{font-size:17px}
+.muted{color:#D6E6E0}
+p.muted[style*="font-size:13px"],p.muted[style*="font-size:14px"],p.muted[style*="font-size:12px"]{font-size:15.5px!important}
+.card{background:linear-gradient(180deg,rgba(18,58,49,.96),rgba(12,40,34,.97))!important}
+.how{background:linear-gradient(180deg,rgba(30,52,38,.97),rgba(20,44,37,.97))!important}
+.how li{font-size:16.5px}
+.kicker{font-size:14px;color:#FFD166;text-shadow:0 1px 6px rgba(0,0,0,.6)!important}
+.app>.screen>h1,.app>.screen>h2,.app>.screen>p,.shead,.nikehero .credit{text-shadow:0 2px 10px rgba(6,28,24,.85),0 0 2px rgba(6,28,24,.9)!important}
+.app>.screen>p.muted{color:#FFFFFF!important}
+.brand{font-size:14px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.lbl,.st .lbl{font-size:12.5px;color:#E3EEEA}
+.task p{font-size:16px}.task .min{font-size:14px;color:#E3EEEA}
+.chip small{font-size:14px;color:#E3EEEA}
+.rc p{font-size:15.5px}
+.nikehero .credit{font-size:12.5px;color:#F2F7F5}
+.res3,.opt{font-size:16px}
+.bar{font-size:15px}
+.field label{font-size:14px;color:#E3EEEA}
+.hud,.hud span{color:#3A4A45!important;text-shadow:none!important}.hud b{color:#D94F86!important}
 </style>
 </head>
 <body>
@@ -324,7 +346,7 @@ h1 em,.pinkt{color:var(--pink);font-style:normal}
     </div>
     <div class="card">
       <p><b>I tuoi risultati</b></p>
-      <table class="res"><thead><tr><th>Lotto</th><th>1° paio</th><th>Tutti</th><th>WIP max</th></tr></thead><tbody id="resb"><tr><td colspan="4" class="muted">Prova almeno due lotti diversi.</td></tr></tbody></table>
+      <table class="res"><thead><tr><th>Lotto</th><th>1° paio</th><th>Tutti</th><th>WIP max</th></tr></thead><tbody id="resb"><tr><td colspan="4" class="muted">Provate il lotto da 12 e quello da 1.</td></tr></tbody></table>
       <p class="muted" id="r1msg">Suggerimento: confronta il lotto da 12 con il lotto da 1.</p>
     </div>
     <div class="card" id="quiz" hidden>
