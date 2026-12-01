@@ -185,6 +185,10 @@ body.host #stageWrap{display:none!important}
 .skfbout{display:block;text-align:center;padding:10px;font-size:14px;font-weight:700;color:#F2C14E;background:#0F2A24;text-decoration:none}
 .nikehero .credit{font-size:11px;color:var(--muted);margin:6px 2px 0}.nikehero .credit a{color:var(--warn)}
 body.host #nikeHero{display:none!important}
+.res3{background:rgba(95,211,155,.12);border:1px solid rgba(95,211,155,.5);border-radius:12px;padding:12px;font-size:15px;line-height:1.45}
+.bar small{font-size:11px;color:var(--muted)}
+.chip .act{font-size:12px;font-weight:800;white-space:nowrap;padding:4px 8px;border-radius:999px;background:var(--pink);color:#3A0F22}.chip.sel .act{background:var(--mint);color:#0F2A24}
+.recap{display:flex;flex-direction:column;gap:14px}.rc{display:flex;gap:12px;align-items:flex-start}.rc b{font-size:16px}.rc p{font-size:14px;margin:6px 0 0;line-height:1.45}.rc p span{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:6px;margin-right:6px;background:var(--pink);color:#3A0F22}.rc p+p span{background:#E8132E;color:#fff}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:5}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 
@@ -391,16 +395,22 @@ h1 em,.pinkt{color:var(--pink);font-style:normal}
       <p style="display:block;margin-top:6px">Come ai box di Formula 1: le gomme nuove sono già pronte prima che arrivi l'auto (esterna), a macchina ferma si fa solo il cambio vero e proprio (interna). Se le esterne si fanno a pressa in moto, la fermata dura solo il tempo delle interne.</p>
     </div>
     <div class="how"><p><b>Cosa fare</b><span class="pp">in palio: 95 punti</span></p><ol><li>Leggete le 8 operazioni del cambio. All'inizio sono tutte <b>Interne</b>, come oggi.</li><li>Per ognuna chiedetevi: «serve la pressa ferma?». Se no, toccate <b>Esterna</b>. La barra mostra subito quanto dura la fermata.</li><li>Premete <b>Verifica</b>: 10 punti per ogni scelta giusta. Poi scegliete i <b>miglioramenti</b> che accorciano le operazioni interne (+5 punti ciascuno).</li></ol></div>
+    <p class="kicker" style="margin-top:4px">Fasi 1 e 2 · separare e convertire</p>
     <div class="card" id="tasks"></div>
     <div class="card">
+      <p><b>Quanto resta ferma la pressa?</b></p>
+      <p class="muted" style="font-size:14px">Contano solo le operazioni <b>Interne</b>: le Esterne si fanno mentre la pressa lavora ancora.</p>
       <div class="bars">
-        <div class="bar"><span>Oggi</span><div><div class="fill" style="width:100%"></div></div><span class="v">58'</span></div>
-        <div class="bar"><span>La tua linea</span><div><div class="fill after" id="barme" style="width:100%"></div></div><span class="v" id="vme">58'</span></div>
+        <div class="bar"><span>Oggi<br><small>tutto interno</small></span><div><div class="fill" style="width:100%"></div></div><span class="v">58'</span></div>
+        <div class="bar"><span>Con le vostre scelte</span><div><div class="fill after" id="barme" style="width:100%"></div></div><span class="v" id="vme">58'</span></div>
       </div>
-      <button class="btn" id="check3">Verifica</button>
+      <button class="btn" id="check3">Verifica le risposte</button>
+      <div class="res3" id="res3" hidden></div>
     </div>
     <div class="card" id="snell" hidden>
-      <p><b>Fase 3 dello SMED: snellisci le operazioni interne</b></p>
+      <p class="kicker">Fase 3 · snellire</p>
+      <p><b>Accorciate le operazioni interne rimaste</b></p>
+      <p class="muted" style="font-size:14px">Le esterne ora si fanno prima. Per ridurre ancora la fermata servono piccoli miglioramenti alla pressa: <b>toccate un miglioramento per attivarlo</b> e guardate la barra accorciarsi. +5 punti ciascuno.</p>
       <div class="sws" id="ups"></div>
       <p class="muted" id="r3msg"></p>
     </div>
@@ -458,11 +468,18 @@ h1 em,.pinkt{color:var(--pink);font-style:normal}
     </div>
     <div class="card">
       <p><b>Cosa avete fatto, come Nike</b></p>
-      <ul class="list">
-        <li><span class="num">01</span><p>Flusso continuo: meno scorte in attesa. Nel pilota in Vietnam, scorte circa −80%.</p></li>
-        <li><span class="num">02</span><p>Takt time, heijunka e celle: nei fornitori lean difetti −50% e lead time −40%.</p></li>
-        <li><span class="num">03</span><p>SMED: cambi rapidi, lotti piccoli. In Nike nuovi modelli −30% di tempo.</p></li>
-      </ul>
+      <p class="muted" style="font-size:14px">Ogni sfida era uno strumento del Toyota Production System. Ecco cosa avete fatto voi e cosa ha ottenuto Nike con lo stesso strumento nelle fabbriche dei suoi fornitori.</p>
+      <div class="recap">
+        <div class="rc"><span class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="30" width="40" height="8" rx="4" fill="#2B5A4D"/><g fill="#FF5A4E"><rect x="8" y="20" width="9" height="9" rx="2"/><rect x="20" y="20" width="9" height="9" rx="2"/><rect x="32" y="20" width="9" height="9" rx="2"/></g><g fill="#F2C14E"><rect x="11.5" y="20" width="2" height="9"/><rect x="23.5" y="20" width="2" height="9"/><rect x="35.5" y="20" width="2" height="9"/></g><path d="M8 13h26l-4-4M34 13l-4 4" stroke="#FFF7EC" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>Flusso continuo</b>
+          <p><span>Nel gioco</span>Con il lotto da 12 le paia restavano ferme ad aspettare (WIP) e la prima usciva dopo 48 minuti; con il lotto da 1 dopo 4 minuti, e tutte in 15.</p>
+          <p><span>In Nike</span>In una fabbrica pilota in Vietnam, ridisegnando il flusso dei materiali, le scorte sono scese di circa l’80%.</p></div></div>
+        <div class="rc"><span class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="26" r="16" fill="#FFF7EC"/><circle cx="24" cy="26" r="16" fill="none" stroke="#FF5A4E" stroke-width="4"/><path d="M24 26V16M24 26l7 4" stroke="#0F2A24" stroke-width="3" stroke-linecap="round"/><rect x="20" y="4" width="8" height="5" rx="2" fill="#F2C14E"/><circle cx="24" cy="26" r="2.5" fill="#FF5A4E"/></svg></span><div><b>Takt time, heijunka e celle</b>
+          <p><span>Nel gioco</span>Avete calcolato il ritmo richiesto (60 s a paio), spostato le operazioni finché nessuna postazione lo superava e alternato i modelli in una sequenza regolare.</p>
+          <p><span>In Nike</span>Nei fornitori lean, linee bilanciate e team in celle hanno portato difetti −50%, lead time −40% e produttività +10–20%.</p></div></div>
+        <div class="rc"><span class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M30 6a10 10 0 0 0-9 13L7 33a4 4 0 0 0 6 6l14-14a10 10 0 0 0 13-9l-6 4-5-1-1-5z" fill="#F2C14E"/><circle cx="10" cy="36" r="2" fill="#0F2A24"/><path d="M34 30l8 8M38 28l-4 6" stroke="#FF5A4E" stroke-width="3" stroke-linecap="round"/></svg></span><div><b>SMED, il cambio rapido</b>
+          <p><span>Nel gioco</span>Avete spostato fuori dalla fermata le operazioni esterne e accorciato quelle interne: il cambio stampo è passato da 58 a <b id="rcSmed">27</b> minuti di pressa ferma.</p>
+          <p><span>In Nike</span>Nei fornitori lean il tempo per avviare un nuovo modello è sceso del 30%: cambi veloci permettono lotti piccoli e più modelli.</p></div></div>
+      </div>
     </div>
     <p class="foot">Progetto universitario per il corso di Gestione degli Impianti Industriali. La fabbrica del gioco e i suoi numeri sono inventati; i dati Nike nei riquadri sono reali. Non affiliato a Nike, Inc. La sneaker è un modello generico.</p>
   </section>
@@ -500,7 +517,7 @@ function show(id){
 
 /* ---------- 3D sneaker ---------- */
 let renderer,scene,camera,shoe,mats={},dragging=false,lastX=0,rotV=0.006;
-const colors={upper:'#FFFFFF',sole:'#FFFFFF',laces:'#F7C8D0',accent:'#C6DEF1'};
+const colors={upper:'#FFFFFF',sole:'#FFFFFF',laces:'#FF4FA0',accent:'#2F6BFF'};
 function init3d(){
   if(!window.THREE){$('stage').innerHTML='<div class="stagehint" style="top:45%">Modello 3D non disponibile su questo dispositivo</div>';return;}
   const st=$('stage');
@@ -824,28 +841,28 @@ $('check3').onclick=()=>{
   // dopo la verifica si applica la classificazione corretta
   tasks.forEach((x,i)=>{choice[i]=x.ext;});
   renderTasks();bar();base3=right*10;score.r3=base3;
-  $('check3').disabled=true;$('check3').textContent=`${right} risposte giuste su 8 · ora la linea usa quelle corrette`;
+  $('check3').hidden=true;$('res3').hidden=false;$('res3').innerHTML=`<b>${right} risposte giuste su 8 · +${right*10} punti</b><br>Le operazioni in verde erano giuste, quelle in rosso sbagliate. Da qui in poi la linea usa la classificazione corretta: la pressa resta ferma <b>${internal()} minuti</b> invece di 58.`;
   $('snell').hidden=false;renderUps();
 };
 function renderUps(){
-  $('ups').innerHTML=ups.map((u,i)=>`<button type="button" class="chip ${u.on?'sel':''}" data-i="${i}"><span>${u.t}<br><small>${u.d}</small></span><span>${u.on?'✓':'+'}</span></button>`).join('');
+  $('ups').innerHTML=ups.map((u,i)=>`<button type="button" class="chip ${u.on?'sel':''}" data-i="${i}"><span>${u.t}<br><small>${u.d}</small></span><span class="act">${u.on?'✓ Attivo':'+ Attiva'}</span></button>`).join('');
   $('ups').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const u=ups[+c.dataset.i];u.on=!u.on;renderUps();bar();upd3();});
   upd3();
 }
 function upd3(){
   const v=internal();const red=Math.round((1-v/58)*100);
   $('r3msg').innerHTML=`Cambio modello: da 58 a <b>${v} minuti</b> a macchina ferma (−${red}%). Separare interno ed esterno, convertire, snellire: sono le tre fasi dello SMED.`;
-  score.r3=base3+ups.filter(u=>u.on).length*5;
+  score.r3=base3+ups.filter(u=>u.on).length*5;if($('rcSmed'))$('rcSmed').textContent=v;
   $('go4').disabled=false;$('nk3').hidden=false;
 }
 renderTasks();bar();
 
 /* ---------- Finale ---------- */
 const palette={
-  upper:['#FFFFFF','#F7C8D0','#C9E4DE','#C6DEF1','#DBCDF0','#FAEDCB','#F2D0B5','#C8102E','#1F7A4D','#0F2A24'],
-  sole:['#FFFFFF','#FAEDCB','#F7C8D0','#C6DEF1','#0F2A24','#E8D2B0'],
-  laces:['#FFFFFF','#F7C8D0','#C6DEF1','#DBCDF0','#C8102E','#0F2A24'],
-  accent:['#FFFFFF','#F7C8D0','#C9E4DE','#C6DEF1','#DBCDF0','#FAEDCB','#F2D0B5','#C8102E','#1F7A4D','#0F2A24']
+  upper:['#FFFFFF','#FF4FA0','#E8132E','#2F6BFF','#00C98D','#15171C'],
+  sole:['#FFFFFF','#15171C','#FF4FA0','#2F6BFF'],
+  laces:['#FFFFFF','#FF4FA0','#E8132E','#2F6BFF','#15171C'],
+  accent:['#FF4FA0','#E8132E','#2F6BFF','#00C98D','#8B5CF6','#15171C']
 };
 const labels={upper:'Tomaia',sole:'Suola',laces:'Lacci',accent:'Dettagli'};
 function renderCfg(){
