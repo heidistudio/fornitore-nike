@@ -219,6 +219,31 @@ h1 , h2{text-shadow:0 2px 0 rgba(0,0,0,.25)}
 #stage{border:1px solid rgba(242,193,78,.3);box-shadow:inset 0 -40px 60px rgba(255,255,255,.04),0 12px 30px rgba(0,0,0,.35)}
 #stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46px;background:radial-gradient(60% 100% at 50% 100%,rgba(255,255,255,.22),transparent);pointer-events:none}
 .opt{transition:transform .1s}.opt:active{transform:scale(.98)}
+
+/* ---------- Tocchi di rosa e cielo ---------- */
+:root{--pink:#FF8FB8;--pink2:#FFC2D6}
+body{background:#0B231D!important}
+.sky{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:linear-gradient(180deg,#0B1F2A 0%,#0F2A24 45%,#12352C 100%)}
+.aurora{position:absolute;inset:-20% -30% 40% -30%;background:radial-gradient(40% 35% at 25% 35%,rgba(255,143,184,.35),transparent 70%),radial-gradient(45% 40% at 70% 25%,rgba(95,211,155,.28),transparent 70%),radial-gradient(35% 30% at 85% 55%,rgba(255,194,214,.22),transparent 70%);filter:blur(20px)}
+@media (prefers-reduced-motion:no-preference){.aurora{animation:aur 18s ease-in-out infinite alternate}}
+@keyframes aur{from{transform:translateX(-4%) scale(1)}to{transform:translateX(4%) scale(1.08)}}
+.stars{position:absolute;inset:0 0 40% 0;background-image:radial-gradient(1.4px 1.4px at 10% 12%,#fff,transparent),radial-gradient(1px 1px at 25% 30%,#fff,transparent),radial-gradient(1.6px 1.6px at 40% 8%,#FFC2D6,transparent),radial-gradient(1px 1px at 55% 22%,#fff,transparent),radial-gradient(1.3px 1.3px at 72% 14%,#fff,transparent),radial-gradient(1px 1px at 86% 34%,#FFC2D6,transparent),radial-gradient(1.2px 1.2px at 93% 9%,#fff,transparent),radial-gradient(1px 1px at 63% 40%,#fff,transparent),radial-gradient(1px 1px at 5% 44%,#fff,transparent),radial-gradient(1.5px 1.5px at 33% 50%,#fff,transparent);opacity:.8}
+.hills{position:absolute;left:0;right:0;bottom:0;width:100%;height:26vh}
+#flakes{z-index:0}
+.kicker::before{color:var(--pink)!important}
+.brand::before{background:conic-gradient(from 0deg,#F2C14E 0 25%,var(--pink) 0 50%,#F2C14E 0 75%,var(--pink) 0)!important;box-shadow:0 0 10px rgba(255,143,184,.7)!important}
+.b3{color:var(--pink)!important;fill:var(--pink)!important}
+.steps i.on{background:radial-gradient(circle at 35% 35%,#FFE0EB,var(--pink) 60%,#D94F86)!important;border-color:var(--pink)!important;box-shadow:0 0 10px rgba(255,143,184,.8)!important}
+.card::after{background:linear-gradient(90deg,transparent,rgba(255,143,184,.6),rgba(242,193,78,.6),transparent)!important}
+.card{background:linear-gradient(180deg,rgba(31,84,70,.82),rgba(20,52,45,.9))!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.pp{background:var(--pink)!important;color:#3A0F22!important}
+.turn i{background:var(--pink)!important;color:#3A0F22!important}
+.hud b#hP{color:#D94F86!important}
+.opt.right{box-shadow:0 0 0 2px var(--mint)}
+.badge{background:linear-gradient(90deg,var(--pink2),#FFF7EC)!important;color:#3A0F22!important}
+.poster .pl{background:linear-gradient(180deg,#FFA6C6,#F06A9F)!important;box-shadow:0 6px 0 #B0436F!important}
+.poster{background:radial-gradient(70% 60% at 50% 30%,rgba(255,143,184,.25),transparent 70%),radial-gradient(120% 90% at 50% 20%,#1F5446 0%,#0F2A24 70%)!important}
+h1 em,.pinkt{color:var(--pink);font-style:normal}
 </style>
 </head>
 <body>
@@ -239,7 +264,7 @@ h1 , h2{text-shadow:0 2px 0 rgba(0,0,0,.25)}
   <!-- INTRO -->
   <section class="screen on" id="s-intro">
     <p class="kicker">Caso Nike · Cliente: Babbo Natale</p>
-    <h1>Gestite una fabbrica fornitrice di Nike</h1>
+    <h1>Gestite una fabbrica <em>fornitrice</em> di Nike</h1>
     <p class="muted">Nike non produce da sola: affida le scarpe a fabbriche fornitrici e dal 2002 ci porta il sistema produttivo Toyota. Oggi la fabbrica la dirigete voi, e Babbo Natale ha appena ordinato le sneaker per i bambini. Tre sfide, come nelle fabbriche Nike: alla fine di ognuna scoprite cosa è successo davvero.</p>
     <div class="card how">
       <p><b>Come si gioca</b></p>
@@ -959,6 +984,8 @@ let W,H,F=[];const rs=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;};rs();
 for(let i=0;i<55;i++)F.push({x:Math.random()*W,y:Math.random()*H,r:.8+Math.random()*2.2,v:.3+Math.random()*.8,d:Math.random()*6.28});
 (function f(){cx.clearRect(0,0,W,H);cx.fillStyle='rgba(255,255,255,.75)';F.forEach(p=>{p.y+=p.v;p.d+=.01;p.x+=Math.sin(p.d)*.3;if(p.y>H+5){p.y=-5;p.x=Math.random()*W;}cx.globalAlpha=.35+p.r/5;cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.28);cx.fill();});requestAnimationFrame(f);})();})();
 </script>
+
+<div class="sky" aria-hidden="true"><div class="aurora"></div><div class="stars"></div><svg class="hills" viewBox="0 0 1200 260" preserveAspectRatio="none"><path d="M0 170 Q150 90 300 150 T620 130 T900 150 T1200 110 V260 H0Z" fill="#163E35"/><path d="M0 210 Q200 150 420 195 T820 185 T1200 170 V260 H0Z" fill="#1B4A3F"/><path d="M0 235 Q300 205 600 228 T1200 222 V260 H0Z" fill="#EAF2EE" opacity=".9"/><g fill="#0E2E27"><path d="M120 200 l18 -46 l18 46z"/><path d="M150 205 l13 -34 l13 34z"/><path d="M980 190 l20 -52 l20 52z"/><path d="M1015 196 l14 -36 l14 36z"/><path d="M640 212 l12 -30 l12 30z"/></g></svg></div>
 <canvas id="flakes" aria-hidden="true"></canvas>
 </body>
 </html>
