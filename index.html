@@ -180,10 +180,43 @@ body.host #stageWrap{display:none!important}
 .manual{margin:10px 0}.manual summary{cursor:pointer;color:var(--muted);font-size:14px;margin-bottom:8px}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:5}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+
+/* ---------- Natale più curato ---------- */
+html{background:#0F2A24}body{background:radial-gradient(120% 60% at 50% -10%,#1E5547 0%,#0F2A24 55%,#0A1F1A 100%) fixed;min-height:100%}
+#flakes{position:fixed;inset:0;pointer-events:none;z-index:0}
+.app{position:relative;z-index:1}
+.garland{height:34px;margin:-14px -18px -6px}.garland svg{width:100%;height:100%;overflow:visible}
+.bulb ellipse{filter:drop-shadow(0 0 4px currentColor)}
+.b0{color:#FF5A4E;fill:#FF5A4E}.b1{color:#F2C14E;fill:#F2C14E}.b2{color:#5FD39B;fill:#5FD39B}.b3{color:#9FD3F0;fill:#9FD3F0}
+@media (prefers-reduced-motion:no-preference){.bulb ellipse{animation:tw 2.4s ease-in-out infinite}.b1 ellipse{animation-delay:.6s}.b2 ellipse{animation-delay:1.2s}.b3 ellipse{animation-delay:1.8s}}
+@keyframes tw{0%,100%{opacity:1}50%{opacity:.35}}
+.brand{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px}.brand span{margin-left:4px}.brand::before{content:"";width:18px;height:18px;background:conic-gradient(from 0deg,#F2C14E 0 25%,#FF5A4E 0 50%,#F2C14E 0 75%,#FF5A4E 0);border-radius:4px;transform:rotate(45deg) scale(.8);box-shadow:0 0 8px rgba(242,193,78,.6)}
+.steps i{width:14px;height:14px;border-radius:50%;background:#1E4A3E;border:2px solid var(--line);position:relative}
+.steps i::before{content:"";position:absolute;left:50%;top:-6px;width:4px;height:5px;margin-left:-2px;background:#C9A646;border-radius:1px}
+.steps i.on{background:radial-gradient(circle at 35% 35%,#FF9A90,#FF5A4E 60%,#B8262C);border-color:#FF5A4E;box-shadow:0 0 10px rgba(255,90,78,.6)}
+.steps i.done{background:radial-gradient(circle at 35% 35%,#FFE39A,#F2C14E 60%,#B8892A);border-color:#F2C14E}
+.kicker{color:#F2C14E}.kicker::before{content:"✦ ";color:#FF5A4E}
+h1 , h2{text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.card{background:linear-gradient(180deg,rgba(31,84,70,.9),rgba(23,58,50,.95));border:1px solid rgba(242,193,78,.18);box-shadow:0 10px 30px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.06);position:relative}
+.card::after{content:"";position:absolute;left:14px;right:14px;top:-1px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(242,193,78,.55),transparent)}
+.btn{background:linear-gradient(180deg,#FF6F63,#E8433A);color:#fff;box-shadow:0 6px 0 #9E2A24,0 10px 20px rgba(0,0,0,.25);transition:transform .08s,box-shadow .08s;text-shadow:0 1px 0 rgba(0,0,0,.2)}
+.btn:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 #9E2A24}
+.btn.ghost{background:transparent;color:var(--paper);border:1.5px solid rgba(242,193,78,.5);box-shadow:none;text-shadow:none}
+.how{background:linear-gradient(180deg,rgba(242,193,78,.14),rgba(242,193,78,.05))!important;border:1px solid rgba(242,193,78,.55)!important}
+.card.nike{background:linear-gradient(180deg,#2A1418,#1F1013)!important;border:1px solid rgba(255,90,78,.6)!important;padding-top:26px}
+.card.nike .kicker{position:absolute;top:-12px;left:14px;background:#FF5A4E;color:#fff;padding:4px 10px;border-radius:6px;font-size:11px;box-shadow:0 4px 10px rgba(0,0,0,.3)}.card.nike .kicker::before{content:"★ ";color:#FFE39A}
+.ico{flex:none;width:44px;height:44px;border-radius:12px;background:#0F2A24;border:1px solid rgba(242,193,78,.35);display:grid;place-items:center}.ico svg{width:32px;height:32px}
+.ico.big{width:56px;height:56px;border-radius:16px}.ico.big svg{width:40px;height:40px}
+.shead{display:flex;align-items:center;gap:12px}
+.hud{background:linear-gradient(180deg,#FFF7EC,#F3E6CF)!important;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+#stage{border:1px solid rgba(242,193,78,.3);box-shadow:inset 0 -40px 60px rgba(255,255,255,.04),0 12px 30px rgba(0,0,0,.35)}
+#stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46px;background:radial-gradient(60% 100% at 50% 100%,rgba(255,255,255,.22),transparent);pointer-events:none}
+.opt{transition:transform .1s}.opt:active{transform:scale(.98)}
 </style>
 </head>
 <body>
 <main class="app">
+  <div class="garland" aria-hidden="true"><svg viewBox="0 0 520 40" preserveAspectRatio="none"><path d="M0 6 Q65 34 130 10 T260 10 T390 10 T520 6" fill="none" stroke="#2B5A4D" stroke-width="2"/><g class="bulb b0"><rect x="20" y="12" width="4" height="4" fill="#556"/><ellipse cx="22" cy="20" rx="4.2" ry="6"/></g><g class="bulb b1"><rect x="58" y="21" width="4" height="4" fill="#556"/><ellipse cx="60" cy="29" rx="4.2" ry="6"/></g><g class="bulb b2"><rect x="96" y="17" width="4" height="4" fill="#556"/><ellipse cx="98" cy="25" rx="4.2" ry="6"/></g><g class="bulb b3"><rect x="138" y="8" width="4" height="4" fill="#556"/><ellipse cx="140" cy="16" rx="4.2" ry="6"/></g><g class="bulb b0"><rect x="178" y="14" width="4" height="4" fill="#556"/><ellipse cx="180" cy="22" rx="4.2" ry="6"/></g><g class="bulb b1"><rect x="218" y="19" width="4" height="4" fill="#556"/><ellipse cx="220" cy="27" rx="4.2" ry="6"/></g><g class="bulb b2"><rect x="260" y="8" width="4" height="4" fill="#556"/><ellipse cx="262" cy="16" rx="4.2" ry="6"/></g><g class="bulb b3"><rect x="298" y="15" width="4" height="4" fill="#556"/><ellipse cx="300" cy="23" rx="4.2" ry="6"/></g><g class="bulb b0"><rect x="338" y="19" width="4" height="4" fill="#556"/><ellipse cx="340" cy="27" rx="4.2" ry="6"/></g><g class="bulb b1"><rect x="378" y="10" width="4" height="4" fill="#556"/><ellipse cx="380" cy="18" rx="4.2" ry="6"/></g><g class="bulb b2"><rect x="418" y="16" width="4" height="4" fill="#556"/><ellipse cx="420" cy="24" rx="4.2" ry="6"/></g><g class="bulb b3"><rect x="458" y="18" width="4" height="4" fill="#556"/><ellipse cx="460" cy="26" rx="4.2" ry="6"/></g><g class="bulb b0"><rect x="498" y="6" width="4" height="4" fill="#556"/><ellipse cx="500" cy="14" rx="4.2" ry="6"/></g></svg></div>
   <header class="top">
     <div class="brand">Fornitore Nike <span>per un giorno</span></div>
     <div class="steps" aria-label="Avanzamento"><i id="p0"></i><i id="p1"></i><i id="p2"></i><i id="p3"></i></div>
@@ -203,14 +236,14 @@ body.host #stageWrap{display:none!important}
         <li>Scrivete il nome della squadra e nome e matricola di ogni giocatore (da 1 a 3).</li>
         <li>Affrontate 3 sfide: in ognuna c'è un riquadro <b>«Cosa fare»</b> con i passi da seguire.</li>
         <li>Ogni risposta giusta vale punti. In più c'è un <b>bonus velocità</b>: il cronometro parte quando iniziate e si ferma alla fine. Più siete veloci, più punti.</li>
-        <li>Alla fine dettate alle presentatrici punti, matricole e codice: vince chi ha più punti.</li>
+        <li>Alla fine registrate la presenza con il modulo: la vostra squadra entra da sola nella classifica sul proiettore. Vince chi ha più punti.</li>
       </ol>
     </div>
     <div class="card">
       <ul class="list">
-        <li><span class="num">01</span><div><p><b>Lotti o flusso?</b></p><p class="muted">Flusso continuo · il caso pilota in Vietnam</p></div></li>
-        <li><span class="num">02</span><div><p><b>Il ritmo della linea</b></p><p class="muted">Takt time, heijunka e celle produttive</p></div></li>
-        <li><span class="num">03</span><div><p><b>Cambio modello in tempo record</b></p><p class="muted">SMED · nuovi modelli più veloci</p></div></li>
+        <li><span class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="30" width="40" height="8" rx="4" fill="#2B5A4D"/><g fill="#FF5A4E"><rect x="8" y="20" width="9" height="9" rx="2"/><rect x="20" y="20" width="9" height="9" rx="2"/><rect x="32" y="20" width="9" height="9" rx="2"/></g><g fill="#F2C14E"><rect x="11.5" y="20" width="2" height="9"/><rect x="23.5" y="20" width="2" height="9"/><rect x="35.5" y="20" width="2" height="9"/></g><path d="M8 13h26l-4-4M34 13l-4 4" stroke="#FFF7EC" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><p><b>Lotti o flusso?</b></p><p class="muted">Flusso continuo · il caso pilota in Vietnam</p></div></li>
+        <li><span class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="26" r="16" fill="#FFF7EC"/><circle cx="24" cy="26" r="16" fill="none" stroke="#FF5A4E" stroke-width="4"/><path d="M24 26V16M24 26l7 4" stroke="#0F2A24" stroke-width="3" stroke-linecap="round"/><rect x="20" y="4" width="8" height="5" rx="2" fill="#F2C14E"/><circle cx="24" cy="26" r="2.5" fill="#FF5A4E"/></svg></span><div><p><b>Il ritmo della linea</b></p><p class="muted">Takt time, heijunka e celle produttive</p></div></li>
+        <li><span class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M30 6a10 10 0 0 0-9 13L7 33a4 4 0 0 0 6 6l14-14a10 10 0 0 0 13-9l-6 4-5-1-1-5z" fill="#F2C14E"/><circle cx="10" cy="36" r="2" fill="#0F2A24"/><path d="M34 30l8 8M38 28l-4 6" stroke="#FF5A4E" stroke-width="3" stroke-linecap="round"/></svg></span><div><p><b>Cambio modello in tempo record</b></p><p class="muted">SMED · nuovi modelli più veloci</p></div></li>
       </ul>
     </div>
     <div class="card">
@@ -234,7 +267,7 @@ body.host #stageWrap{display:none!important}
   <!-- ROUND 1 -->
   <section class="screen" id="s-r1">
     <span class="turn"><i>TOCCA A</i><span class="tA"></span></span>
-    <p class="kicker">Sfida 01 · Flusso continuo</p>
+    <div class="shead"><span class="ico big"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="30" width="40" height="8" rx="4" fill="#2B5A4D"/><g fill="#FF5A4E"><rect x="8" y="20" width="9" height="9" rx="2"/><rect x="20" y="20" width="9" height="9" rx="2"/><rect x="32" y="20" width="9" height="9" rx="2"/></g><g fill="#F2C14E"><rect x="11.5" y="20" width="2" height="9"/><rect x="23.5" y="20" width="2" height="9"/><rect x="35.5" y="20" width="2" height="9"/></g><path d="M8 13h26l-4-4M34 13l-4 4" stroke="#FFF7EC" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><p class="kicker">Sfida 01 · Flusso continuo</p></div>
     <h2>Lotti o flusso?</h2>
     <p class="muted">Babbo Natale ordina 12 paia. La vostra fabbrica ha quattro fasi: taglio, cucitura, suola e controllo, 1 minuto a paio per fase. Scegliete quante paia passano insieme da una fase all'altra.</p>
     <div class="how"><p><b>Cosa fare</b><span class="pp">in palio: 90 punti</span></p><ol><li>Scegliete una dimensione del lotto e premete <b>Avvia la linea</b>. Guardate dove si accumulano le paia in attesa.</li><li>Provate almeno <b>due lotti molto diversi</b> (es. il più grande e il più piccolo) e confrontate i tempi.</li><li>Rispondete alle due domande.</li></ol></div>
@@ -271,7 +304,7 @@ body.host #stageWrap{display:none!important}
   <!-- ROUND 2 -->
   <section class="screen" id="s-r2">
     <span class="turn"><i>TOCCA A</i><span class="tB"></span></span>
-    <p class="kicker">Sfida 02 · Takt time e heijunka</p>
+    <div class="shead"><span class="ico big"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="26" r="16" fill="#FFF7EC"/><circle cx="24" cy="26" r="16" fill="none" stroke="#FF5A4E" stroke-width="4"/><path d="M24 26V16M24 26l7 4" stroke="#0F2A24" stroke-width="3" stroke-linecap="round"/><rect x="20" y="4" width="8" height="5" rx="2" fill="#F2C14E"/><circle cx="24" cy="26" r="2.5" fill="#FF5A4E"/></svg></span><p class="kicker">Sfida 02 · Takt time e heijunka</p></div>
     <h2>Il ritmo della linea</h2>
     <p class="muted">Babbo Natale vuole <b>480 paia</b> in un turno di <b>8 ore</b>. La linea ha 4 postazioni in fila e ogni paio passa da tutte. La linea va veloce quanto la postazione più lenta.</p>
     <div class="how"><p><b>Cosa fare</b><span class="pp">in palio: 120 punti</span></p><ol><li><b>Parte A:</b> calcolate il takt time, cioè ogni quanti secondi deve uscire un paio.</li><li><b>Parte B:</b> spostate le operazioni tra le postazioni finché tutte le colonne stanno <b>sotto la linea rossa</b> del takt.</li><li><b>Parte C:</b> scegliete l'ordine dei modelli (heijunka).</li></ol></div>
@@ -312,7 +345,7 @@ body.host #stageWrap{display:none!important}
   <!-- ROUND 3 -->
   <section class="screen" id="s-r3">
     <span class="turn"><i>INSIEME</i><span class="tAB"></span></span>
-    <p class="kicker">Sfida 03 · SMED</p>
+    <div class="shead"><span class="ico big"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M30 6a10 10 0 0 0-9 13L7 33a4 4 0 0 0 6 6l14-14a10 10 0 0 0 13-9l-6 4-5-1-1-5z" fill="#F2C14E"/><circle cx="10" cy="36" r="2" fill="#0F2A24"/><path d="M34 30l8 8M38 28l-4 6" stroke="#FF5A4E" stroke-width="3" stroke-linecap="round"/></svg></span><p class="kicker">Sfida 03 · SMED</p></div>
     <h2>Cambio modello</h2>
     <p class="muted">La fabbrica ha finito di produrre le running per Babbo Natale e ora deve passare alle <b>kids</b>. Per cambiare modello bisogna cambiare lo <b>stampo della pressa</b> che forma le suole. Mentre si cambia, la pressa è ferma e non esce nessuna scarpa: oggi questo <b>set-up</b> dura <b>58 minuti</b>.</p>
     <div class="card how" style="font-size:15px"><p><b>L'idea dello SMED</b></p>
@@ -905,6 +938,13 @@ window.addEventListener('hashchange',route);
 try{init3d();}catch(e){$('stage').innerHTML='<div class="stagehint" style="top:45%">Modello 3D non disponibile</div>';}
 show('s-intro');route();
 })();
+
+/* neve leggera */
+(function(){const cv=document.getElementById('flakes');if(!cv||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cx=cv.getContext('2d');
+let W,H,F=[];const rs=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;};rs();addEventListener('resize',rs);
+for(let i=0;i<55;i++)F.push({x:Math.random()*W,y:Math.random()*H,r:.8+Math.random()*2.2,v:.3+Math.random()*.8,d:Math.random()*6.28});
+(function f(){cx.clearRect(0,0,W,H);cx.fillStyle='rgba(255,255,255,.75)';F.forEach(p=>{p.y+=p.v;p.d+=.01;p.x+=Math.sin(p.d)*.3;if(p.y>H+5){p.y=-5;p.x=Math.random()*W;}cx.globalAlpha=.35+p.r/5;cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.28);cx.fill();});requestAnimationFrame(f);})();})();
 </script>
+<canvas id="flakes" aria-hidden="true"></canvas>
 </body>
 </html>
