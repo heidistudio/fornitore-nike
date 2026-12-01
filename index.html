@@ -178,6 +178,7 @@ body.host #stageWrap{display:none!important}
 .live{font-weight:800;color:var(--muted)}.live.on{color:var(--mint)}
 .rank li span small{display:block;font-size:12px;color:var(--muted);font-weight:600}.rank li.playing{opacity:.75;border-style:dashed}.rank li.empty{display:block;color:var(--muted);font-size:14px}
 .manual{margin:10px 0}.manual summary{cursor:pointer;color:var(--muted);font-size:14px;margin-bottom:8px}
+.skfb{border-radius:16px;overflow:hidden;background:#0F2A24;border:1px solid rgba(242,193,78,.3)}.skfb .btn{width:100%;border:0;border-radius:0;padding:40px 16px}.skfb iframe{display:block;width:100%;height:320px;border:0}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:5}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 
@@ -418,6 +419,13 @@ h1 , h2{text-shadow:0 2px 0 rgba(0,0,0,.25)}
     <div class="card">
       <p><b>Personalizza e fai uno screenshot</b></p>
       <div class="sws" id="cfg"></div>
+    </div>
+    <div class="card">
+      <p class="kicker">Dal laboratorio al negozio</p>
+      <p><b>Una vera Nike in 3D</b></p>
+      <p class="muted" style="font-size:14px">La sneaker che avete personalizzato è un modello di fantasia. Ecco un modello 3D di una Nike vera: girala e guarda i dettagli.</p>
+      <div class="skfb" id="skfb"><button type="button" class="btn ghost" id="skfbBtn">Apri il modello 3D</button></div>
+      <p class="muted" style="font-size:12px"><a href="https://sketchfab.com/3d-models/sneaker-nike-air-max-720-green-carbon-twist-7cfd0b2d6db14f05af6169a308fbad21" target="_blank" rel="noopener nofollow" style="color:var(--warn)">Sneaker Nike Air Max 720 Green Carbon Twist</a> di <a href="https://sketchfab.com/mamasneakers" target="_blank" rel="noopener nofollow" style="color:var(--warn)">MAMA's Sneaker Stop</a> su Sketchfab</p>
     </div>
     <div class="card">
       <p><b>Cosa avete fatto, come Nike</b></p>
@@ -939,6 +947,9 @@ try{init3d();}catch(e){$('stage').innerHTML='<div class="stagehint" style="top:4
 show('s-intro');route();
 })();
 
+/* modello Sketchfab caricato solo su richiesta */
+(function(){const b=document.getElementById('skfbBtn');if(!b)return;b.onclick=()=>{const w=document.getElementById('skfb');
+w.innerHTML='<iframe title="Sneaker Nike Air Max 720 Green Carbon Twist" allow="autoplay; fullscreen; xr-spatial-tracking" allowfullscreen src="https://sketchfab.com/models/7cfd0b2d6db14f05af6169a308fbad21/embed?autostart=1&ui_theme=dark&ui_infos=0&ui_watermark_link=0"></iframe>';};})();
 /* neve leggera */
 (function(){const cv=document.getElementById('flakes');if(!cv||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cx=cv.getContext('2d');
 let W,H,F=[];const rs=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;};rs();addEventListener('resize',rs);
