@@ -306,9 +306,10 @@ h1 em,.pinkt{color:var(--pink);font-style:normal}
     <div class="shead"><span class="ico big"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="30" width="40" height="8" rx="4" fill="#2B5A4D"/><g fill="#FF5A4E"><rect x="8" y="20" width="9" height="9" rx="2"/><rect x="20" y="20" width="9" height="9" rx="2"/><rect x="32" y="20" width="9" height="9" rx="2"/></g><g fill="#F2C14E"><rect x="11.5" y="20" width="2" height="9"/><rect x="23.5" y="20" width="2" height="9"/><rect x="35.5" y="20" width="2" height="9"/></g><path d="M8 13h26l-4-4M34 13l-4 4" stroke="#FFF7EC" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><p class="kicker">Sfida 01 · Flusso continuo</p></div>
     <h2>Lotti o flusso?</h2>
     <p class="muted">Babbo Natale ordina 12 paia. La vostra fabbrica ha quattro fasi: taglio, cucitura, suola e controllo, 1 minuto a paio per fase. Scegliete quante paia passano insieme da una fase all'altra.</p>
-    <div class="how"><p><b>Cosa fare</b><span class="pp">in palio: 90 punti</span></p><ol><li>Scegliete una dimensione del lotto e premete <b>Avvia la linea</b>. Guardate dove si accumulano le paia in attesa.</li><li>Provate almeno <b>due lotti molto diversi</b> (es. il più grande e il più piccolo) e confrontate i tempi.</li><li>Rispondete alle due domande.</li></ol></div>
+    <div class="how"><p><b>Cosa fare</b><span class="pp">in palio: 90 punti</span></p><ol><li>Scegliete una dimensione del lotto e premete <b>Avvia la linea</b>. Guardate dove si accumulano le paia in attesa.</li><li><b>Obbligatorio:</b> provate il lotto da <b>12</b> e il lotto da <b>1</b>. Gli altri sono facoltativi. Confrontate i tempi.</li><li>Rispondete alle due domande.</li></ol></div>
     <div class="card">
       <p><b>Dimensione del lotto</b></p>
+      <p class="muted" style="font-size:14px">Obbligatori: <b style="color:var(--pink)">12</b> e <b style="color:var(--pink)">1</b>. Pallino rosso = paio in lavorazione, arancione = paio fermo ad aspettare il resto del lotto (WIP).</p>
       <div class="seg" id="seg"></div>
       <div class="clock"><span>Minuto <strong id="clk">0</strong></span><span>Pronti <strong id="done">0</strong>/12</span></div>
       <div class="line" id="line"></div>
@@ -660,7 +661,7 @@ function stateAt(p,b,t){ // per stazione: [in lavorazione, in attesa], finite
   for(let k=0;k<p.nb;k++){
     if(t>=p.fi[k][S-1]){done+=b;continue;}
     for(let s=0;s<S;s++){
-      if(t>=p.st[k][s]&&t<p.fi[k][s]){work[s]+=b;break;}
+      if(t>=p.st[k][s]&&t<p.fi[k][s]){work[s]+=1;wait[s]+=b-1;break;} // un paio in lavorazione, il resto del lotto fermo ad aspettare
       if(s>0&&t>=p.fi[k][s-1]&&t<p.st[k][s]){wait[s]+=b;break;}
     }
   }
@@ -688,10 +689,11 @@ function renderRuns(){
   const ks=Object.keys(runs).map(Number).sort((a,b)=>b-a);
   const best=Math.min(...ks.map(k=>runs[k].end));
   $('resb').innerHTML=ks.map(k=>`<tr class="${runs[k].end===best?'best':''}"><td>${k} paia</td><td>${runs[k].first}'</td><td>${runs[k].end}'</td><td>${runs[k].wip}</td></tr>`).join('');
-  if(ks.length>=2&&$('quiz').hidden){$('quiz').hidden=false;renderQuiz();}
-  if(ks.length>=2){const lo=Math.max(...ks),hi=Math.min(...ks);$('r1msg').innerHTML=`Lotto da ${lo}: primo paio dopo <b>${runs[lo].first}'</b>, tutte dopo <b>${runs[lo].end}'</b>. Lotto da ${hi}: primo paio dopo <b>${runs[hi].first}'</b>, tutte dopo <b>${runs[hi].end}'</b>. Ora rispondete: perché?`;}
-  else{$('r1msg').textContent='Ora provate un lotto molto diverso per confrontare.';}
-  score.r1=ks.length>=2?20:0;
+  const both=runs[12]&&runs[1];
+  if(both&&$('quiz').hidden){$('quiz').hidden=false;renderQuiz();}
+  if(both){const lo=12,hi=1;$('r1msg').innerHTML=`Lotto da ${lo}: primo paio dopo <b>${runs[lo].first}'</b>, tutte dopo <b>${runs[lo].end}'</b>. Lotto da ${hi}: primo paio dopo <b>${runs[hi].first}'</b>, tutte dopo <b>${runs[hi].end}'</b>. Ora rispondete: perché?`;}
+  else{$('r1msg').innerHTML='Per sbloccare le domande dovete provare <b>'+(!runs[12]&&!runs[1]?'il lotto da 12 e il lotto da 1':!runs[12]?'anche il lotto da 12':'anche il lotto da 1')+'</b>.';}
+  score.r1=both?20:0;
 }
 
 let answered=false,wans=false;
