@@ -175,6 +175,9 @@ body.host #stageWrap{display:none!important}
 .seqslots span.f{border-style:solid;color:var(--ink)}.seqslots .R{background:var(--track);border-color:var(--track)}.seqslots .B{background:var(--warn);border-color:var(--warn)}.seqslots .K{background:var(--mint);border-color:var(--mint)}
 .step2{display:flex;gap:10px;align-items:flex-start}.step2 p{margin:0 0 2px}.n2{flex:none;width:26px;height:26px;border-radius:50%;background:var(--track);color:var(--ink);display:grid;place-items:center;font-weight:800}
 .ticket{display:grid;grid-template-columns:1.4fr .8fr .9fr;gap:6px;background:var(--paper);color:var(--ink);border-radius:12px;padding:12px;margin-top:10px}.ticket span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.6}.ticket b{font-family:var(--display);font-size:22px;font-weight:900;word-break:break-word}.ticket #code{letter-spacing:.12em;color:var(--track)}
+.live{font-weight:800;color:var(--muted)}.live.on{color:var(--mint)}
+.rank li span small{display:block;font-size:12px;color:var(--muted);font-weight:600}.rank li.playing{opacity:.75;border-style:dashed}.rank li.empty{display:block;color:var(--muted);font-size:14px}
+.manual{margin:10px 0}.manual summary{cursor:pointer;color:var(--muted);font-size:14px;margin-bottom:8px}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:5}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
@@ -337,10 +340,13 @@ body.host #stageWrap{display:none!important}
 
   <!-- TABELLONE -->
   <section class="screen" id="s-host">
-    <p class="kicker">Tabellone delle presentatrici</p>
+    <p class="kicker">Tabellone delle presentatrici · <span id="liveDot" class="live">○ collegamento…</span></p>
     <h2>Classifica dei fornitori</h2>
+    <p class="muted" id="liveCount" style="margin-top:-6px"></p>
     <div class="hostgrid">
       <div class="card">
+        <ol class="rank" id="rank"></ol>
+        <details class="manual"><summary>Aggiungi una squadra a mano (se un telefono non si collega)</summary>
         <div class="field"><label for="hn">Nome squadra</label><input id="hn" autocomplete="off"></div>
         <div class="grid2">
           <div class="field"><label for="hs">Punti</label><input id="hs" inputmode="numeric" autocomplete="off"></div>
@@ -348,7 +354,7 @@ body.host #stageWrap{display:none!important}
         </div>
         <p class="err" id="herr"></p>
         <button class="btn" id="hadd">Aggiungi squadra</button>
-        <ol class="rank" id="rank"></ol>
+        </details>
         <button class="btn ghost" id="hreset">Svuota classifica</button>
         <p class="muted" style="font-size:13px">Le matricole arrivano da sole nelle Risposte del Google Modulo.</p>
       </div>
@@ -784,7 +790,7 @@ function finale(){
   const F='https://docs.google.com/forms/d/e/1FAIpQLSex3PrKMfgtOiz7gIl4noNzt2dnEgggZDPbc43ggPYjp4GMIA/viewform?usp=pp_url';
   const e=encodeURIComponent;
   $('formBtn').href=F+'&entry.443842094='+e(team.name+' · '+tot+' punti · tempo '+fmt(sec))+'&entry.325960685='+e([team.a,team.b,team.c].filter(Boolean).join(', '))+'&entry.4627557='+e(mats.join(', '));
-  $('formBtn').onclick=()=>{setTimeout(()=>{$('codeWrap').hidden=false;$('step2b').style.opacity=1;$('step2txt').innerHTML='Alzate la mano e <b>mostrate questo biglietto</b> alle presentatrici: lo inseriscono nel tabellone per il podio.';$('formBtn').textContent='✓ Modulo aperto · riaprilo se non hai inviato';},400);};
+  $('formBtn').onclick=()=>{setTimeout(()=>{$('codeWrap').hidden=false;$('step2b').style.opacity=1;$('step2txt').innerHTML=liveOk?'✓ Siete già nella <b>classifica in diretta</b> sul proiettore. Il biglietto qui sotto serve solo in caso di problemi.':'Alzate la mano e <b>mostrate questo biglietto</b> alle presentatrici: lo inseriscono nel tabellone per il podio.';$('formBtn').textContent='✓ Modulo aperto · riaprilo se non hai inviato';},400);};
   renderCfg();
 }
 
@@ -801,33 +807,86 @@ $('go1').onclick=()=>{
   document.querySelectorAll('.tB').forEach(e=>e.textContent=B);
   document.querySelectorAll('.tAB').forEach(e=>e.textContent=[team.a,team.b,team.c].filter(Boolean).join(', '));
   if(!team.b&&!team.c)document.querySelectorAll('.turn i').forEach(e=>{if(e.textContent==='INSIEME')e.textContent='TOCCA A';});
-  t0=Date.now();$('hud').hidden=false;
+  t0=Date.now();$('hud').hidden=false;pushLive(1,false);
   show('s-r1');};
-$('go2').onclick=()=>show('s-r2');
-$('go3').onclick=()=>show('s-r3');
-$('go4').onclick=()=>{finale();show('s-end');};
+$('go2').onclick=()=>{show('s-r2');pushLive(2,false);};
+$('go3').onclick=()=>{show('s-r3');pushLive(3,false);};
+$('go4').onclick=()=>{finale();show('s-end');pushLive(4,true);};
+
+
+/* ---------- Classifica in diretta (MQTT pubblico, gratuito) ---------- */
+const LIVE_URL='wss://broker.hivemq.com:8884/mqtt';
+const ROOM=(new URLSearchParams(location.search).get('r')||'lezione').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,24)||'lezione';
+const TOPIC='heidistudio/fornitore-nike/v1/'+ROOM+'/p/';
+const SID=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+let mq=null,mqP=null,liveOk=false;
+function loadMqtt(){
+  if(mqP)return mqP;
+  mqP=new Promise(res=>{
+    if(window.mqtt)return res(window.mqtt);
+    const sc=document.createElement('script');sc.src='https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js';
+    sc.onload=()=>res(window.mqtt||null);sc.onerror=()=>res(null);document.head.appendChild(sc);
+    setTimeout(()=>res(window.mqtt||null),8000);
+  }).then(lib=>{
+    if(!lib)return null;
+    try{mq=lib.connect(LIVE_URL,{clientId:'fn-'+SID,clean:true,reconnectPeriod:2000,keepalive:30,connectTimeout:8000});}catch(e){return null;}
+    mq.on('connect',()=>{liveOk=true;liveDot();});mq.on('close',()=>{liveOk=false;liveDot();});mq.on('error',()=>{});
+    return mq;});
+  return mqP;
+}
+function liveDot(){const d=$('liveDot');if(d){d.classList.toggle('on',liveOk);d.textContent=liveOk?'● in diretta':'○ non collegato';}}
+let lastSent='';
+async function pushLive(stage,done){
+  const c=await loadMqtt();if(!c||!team.name)return;
+  const sec=t0?Math.round(((tEnd||Date.now())-t0)/1000):0;
+  const pts=score.r1+score.quiz+score.r2+score.r3+score.speed;
+  const msg=JSON.stringify({n:team.name.slice(0,40),pts,sec,st:stage,done:!!done,k:done?code(team.name,pts):'',t:Date.now()});
+  if(msg===lastSent)return;lastSent=msg;
+  try{c.publish(TOPIC+SID,msg,{qos:1,retain:true});}catch(e){}
+}
 
 /* ---------- Tabellone ---------- */
 const KEY='lsl-classifica';
 let teams=[];try{teams=JSON.parse(localStorage.getItem(KEY)||'[]');}catch(e){teams=[];}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(teams));}catch(e){}};
-const sorted=()=>teams.slice().sort((a,b)=>b.pts-a.pts||a.t-b.t);
+const live=new Map(); // sid -> dati dal telefono
+const allTeams=()=>[...teams.map(t=>({...t,manual:true,done:true})),...[...live.entries()].map(([sid,d])=>({name:d.n,pts:d.pts,sec:d.sec,st:d.st,done:d.done,t:d.t,sid}))];
+const sorted=(onlyDone)=>allTeams().filter(t=>!onlyDone||t.done).sort((a,b)=>b.pts-a.pts||(a.sec||0)-(b.sec||0)||a.t-b.t);
+const fmtS=x=>x==null?'':Math.floor(x/60)+':'+String(x%60).padStart(2,'0');
+let rankTimer=null;
 function renderRank(){
-  $('rank').innerHTML=sorted().map((t,i)=>`<li><b>${i+1}</b><span>${esc(t.name)}</span><span class="pts">${t.pts}</span><button type="button" data-t="${t.t}" aria-label="Rimuovi ${esc(t.name)}">×</button></li>`).join('');
-  $('rank').querySelectorAll('button').forEach(b=>b.onclick=()=>{teams=teams.filter(t=>t.t!==+b.dataset.t);save();renderRank();});
+  const all=sorted(false);
+  $('rank').innerHTML=all.map((t,i)=>`<li class="${t.done?'':'playing'}"><b>${i+1}</b><span>${esc(t.name)}<small>${t.done?(t.manual?'inserita a mano':'✓ finito · '+fmtS(t.sec)):'in gioco · sfida '+Math.min(t.st,3)+'/3'}</small></span><span class="pts">${t.pts}</span><button type="button" ${t.manual?`data-t="${t.t}"`:`data-s="${esc(t.sid)}"`} aria-label="Rimuovi ${esc(t.name)}">×</button></li>`).join('')||'<li class="empty">Nessuna squadra ancora: appena qualcuno inizia a giocare compare qui.</li>';
+  $('rank').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    if(b.dataset.t){teams=teams.filter(t=>t.t!==+b.dataset.t);save();}
+    else if(b.dataset.s){live.delete(b.dataset.s);if(mq)try{mq.publish(TOPIC+b.dataset.s,'',{qos:1,retain:true});}catch(e){}}
+    renderRank();});
+  const fin=all.filter(t=>t.done).length;$('liveCount').textContent=all.length?`${all.length} squadre · ${fin} hanno finito · ${all.length-fin} in gioco`:'';
+}
+function startHost(){
+  loadMqtt().then(c=>{if(!c){liveDot();return;}
+    c.on('connect',()=>c.subscribe(TOPIC+'+',{qos:1}));
+    if(c.connected)c.subscribe(TOPIC+'+',{qos:1});
+    c.on('message',(tp,buf)=>{const sid=tp.slice(TOPIC.length);const txt=buf.toString();
+      if(!txt){live.delete(sid);}else{try{const d=JSON.parse(txt);
+        if(typeof d.n==='string'&&Number.isFinite(d.pts)&&d.pts>=0&&d.pts<=500){
+          if(d.done&&d.k!==code(d.n,d.pts))return; // punteggio finale non valido
+          live.set(sid,{n:d.n.slice(0,40),pts:Math.round(d.pts),sec:Math.max(0,d.sec|0),st:d.st|0,done:!!d.done,t:+d.t||Date.now()});}}catch(e){}}
+      clearTimeout(rankTimer);rankTimer=setTimeout(renderRank,150);});
+  });
 }
 $('hadd').onclick=()=>{
   const name=$('hn').value.trim(),pts=parseInt($('hs').value,10),c=$('hc').value.trim().toUpperCase();
   if(!name||isNaN(pts)||!c){$('herr').textContent='Compila nome, punti e codice.';return;}
   if(code(name,pts)!==c){$('herr').textContent='Codice non valido: controlla nome e punti come sul telefono.';return;}
-  if(teams.some(t=>t.name.toLowerCase()===name.toLowerCase())){$('herr').textContent='Questa squadra è già in classifica.';return;}
+  if(allTeams().some(t=>t.name.toLowerCase()===name.toLowerCase())){$('herr').textContent='Questa squadra è già in classifica.';return;}
   teams.push({name,pts,t:Date.now()});save();renderRank();
   $('herr').textContent='';$('hn').value='';$('hs').value='';$('hc').value='';$('hn').focus();
 };
-$('hreset').onclick=()=>{if($('hreset').dataset.sure){teams=[];save();renderRank();$('podium').innerHTML='';$('hreset').textContent='Svuota classifica';delete $('hreset').dataset.sure;}
+$('hreset').onclick=()=>{if($('hreset').dataset.sure){teams=[];save();if(mq)live.forEach((_,sid)=>{try{mq.publish(TOPIC+sid,'',{qos:1,retain:true});}catch(e){}});live.clear();renderRank();$('podium').innerHTML='';$('hreset').textContent='Svuota classifica';delete $('hreset').dataset.sure;}
   else{$('hreset').dataset.sure='1';$('hreset').textContent='Tocca di nuovo per confermare';}};
 $('hpod').onclick=()=>{
-  const top=sorted().slice(0,3);if(!top.length){$('herr').textContent='Aggiungi almeno una squadra.';return;}
+  const top=sorted(true).slice(0,3);if(!top.length){$('liveCount').textContent='Nessuna squadra ha ancora finito.';return;}
   const order=[[top[1],2],[top[0],1],[top[2],3]];
   $('podium').innerHTML=order.map(([t,n])=>t?`<div class="pod p${n}" id="pod${n}"><div class="nm">${esc(t.name)}</div><div class="blk"><span>${n}</span><small>${t.pts} pt</small></div></div>`:'<div></div>').join('');
   [3,2,1].forEach((n,i)=>setTimeout(()=>{const el=$('pod'+n);if(el)el.classList.add('in');if(n===1)confetti();},reduce?0:600+i*1100));
@@ -840,7 +899,7 @@ function confetti(){
   (function f(now){cx.clearRect(0,0,cv.width,cv.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=.1;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-5,-3,10,6);cx.restore();});
     if(now-t0<4000)requestAnimationFrame(f);else cx.clearRect(0,0,cv.width,cv.height);})(t0);
 }
-function route(){if(location.hash==='#classifica'){document.body.classList.add('host');renderRank();show('s-host');}}
+let hostOn=false;function route(){if(location.hash==='#classifica'){document.body.classList.add('host');renderRank();show('s-host');if(!hostOn){hostOn=true;startHost();}}}
 window.addEventListener('hashchange',route);
 
 try{init3d();}catch(e){$('stage').innerHTML='<div class="stagehint" style="top:45%">Modello 3D non disponibile</div>';}
