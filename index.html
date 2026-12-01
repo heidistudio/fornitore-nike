@@ -189,6 +189,8 @@ body.host #nikeHero{display:none!important}
 .bar small{font-size:11px;color:var(--muted)}
 .chip .act{font-size:12px;font-weight:800;white-space:nowrap;padding:4px 8px;border-radius:999px;background:var(--pink);color:#3A0F22}.chip.sel .act{background:var(--mint);color:#0F2A24}
 .recap{display:flex;flex-direction:column;gap:14px}.rc{display:flex;gap:12px;align-items:flex-start}.rc b{font-size:16px}.rc p{font-size:14px;margin:6px 0 0;line-height:1.45}.rc p span{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:6px;margin-right:6px;background:var(--pink);color:#3A0F22}.rc p+p span{background:#E8132E;color:#fff}
+.shead,.app>.screen>h1,.app>.screen>h2,.app>.screen>p,.app>.screen>.kicker{text-shadow:0 1px 8px rgba(10,35,30,.55)}
+.app>.screen>p.muted{color:#EAF4F1}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:5}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 
@@ -213,7 +215,7 @@ h1 , h2{text-shadow:0 2px 0 rgba(0,0,0,.25)}
 .btn{background:linear-gradient(180deg,#FF6F63,#E8433A);color:#fff;box-shadow:0 6px 0 #9E2A24,0 10px 20px rgba(0,0,0,.25);transition:transform .08s,box-shadow .08s;text-shadow:0 1px 0 rgba(0,0,0,.2)}
 .btn:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 #9E2A24}
 .btn.ghost{background:transparent;color:var(--paper);border:1.5px solid rgba(242,193,78,.5);box-shadow:none;text-shadow:none}
-.how{background:linear-gradient(180deg,rgba(242,193,78,.14),rgba(242,193,78,.05))!important;border:1px solid rgba(242,193,78,.55)!important}
+.how{background:linear-gradient(180deg,rgba(38,62,44,.95),rgba(24,50,42,.95))!important;border:1px solid rgba(242,193,78,.55)!important}
 .card.nike{background:linear-gradient(180deg,#2A1418,#1F1013)!important;border:1px solid rgba(255,90,78,.6)!important;padding-top:26px}
 .card.nike .kicker{position:absolute;top:-12px;left:14px;background:#FF5A4E;color:#fff;padding:4px 10px;border-radius:6px;font-size:11px;box-shadow:0 4px 10px rgba(0,0,0,.3)}.card.nike .kicker::before{content:"★ ";color:#FFE39A}
 .ico{flex:none;width:44px;height:44px;border-radius:12px;background:#0F2A24;border:1px solid rgba(242,193,78,.35);display:grid;place-items:center}.ico svg{width:32px;height:32px}
@@ -226,20 +228,20 @@ h1 , h2{text-shadow:0 2px 0 rgba(0,0,0,.25)}
 
 /* ---------- Tocchi di rosa e cielo ---------- */
 :root{--pink:#FF8FB8;--pink2:#FFC2D6}
-body{background:#0B231D!important}
-.sky{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:linear-gradient(180deg,#0B1F2A 0%,#0F2A24 45%,#12352C 100%)}
-.aurora{position:absolute;inset:-20% -30% 40% -30%;background:radial-gradient(40% 35% at 25% 35%,rgba(255,143,184,.35),transparent 70%),radial-gradient(45% 40% at 70% 25%,rgba(95,211,155,.28),transparent 70%),radial-gradient(35% 30% at 85% 55%,rgba(255,194,214,.22),transparent 70%);filter:blur(20px)}
+body{background:#2D5F78!important}
+.sky{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:linear-gradient(180deg,#2D5F78 0%,#3A7682 35%,#4E8E8A 65%,#6AA79E 100%)}
+.aurora{position:absolute;inset:-20% -30% 40% -30%;background:radial-gradient(40% 35% at 25% 35%,rgba(255,160,200,.55),transparent 70%),radial-gradient(45% 40% at 70% 25%,rgba(150,240,200,.40),transparent 70%),radial-gradient(35% 30% at 85% 55%,rgba(255,210,226,.45),transparent 70%);filter:blur(24px)}
 @media (prefers-reduced-motion:no-preference){.aurora{animation:aur 18s ease-in-out infinite alternate}}
 @keyframes aur{from{transform:translateX(-4%) scale(1)}to{transform:translateX(4%) scale(1.08)}}
 .stars{position:absolute;inset:0 0 40% 0;background-image:radial-gradient(1.4px 1.4px at 10% 12%,#fff,transparent),radial-gradient(1px 1px at 25% 30%,#fff,transparent),radial-gradient(1.6px 1.6px at 40% 8%,#FFC2D6,transparent),radial-gradient(1px 1px at 55% 22%,#fff,transparent),radial-gradient(1.3px 1.3px at 72% 14%,#fff,transparent),radial-gradient(1px 1px at 86% 34%,#FFC2D6,transparent),radial-gradient(1.2px 1.2px at 93% 9%,#fff,transparent),radial-gradient(1px 1px at 63% 40%,#fff,transparent),radial-gradient(1px 1px at 5% 44%,#fff,transparent),radial-gradient(1.5px 1.5px at 33% 50%,#fff,transparent);opacity:.8}
-.hills{position:absolute;left:0;right:0;bottom:0;width:100%;height:26vh}
+.hills{position:absolute;left:0;right:0;bottom:0;width:100%;height:16vh}
 #flakes{z-index:0}
 .kicker::before{color:var(--pink)!important}
 .brand::before{background:conic-gradient(from 0deg,#F2C14E 0 25%,var(--pink) 0 50%,#F2C14E 0 75%,var(--pink) 0)!important;box-shadow:0 0 10px rgba(255,143,184,.7)!important}
 .b3{color:var(--pink)!important;fill:var(--pink)!important}
 .steps i.on{background:radial-gradient(circle at 35% 35%,#FFE0EB,var(--pink) 60%,#D94F86)!important;border-color:var(--pink)!important;box-shadow:0 0 10px rgba(255,143,184,.8)!important}
 .card::after{background:linear-gradient(90deg,transparent,rgba(255,143,184,.6),rgba(242,193,78,.6),transparent)!important}
-.card{background:linear-gradient(180deg,rgba(31,84,70,.82),rgba(20,52,45,.9))!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.card{background:linear-gradient(180deg,rgba(24,72,60,.92),rgba(16,48,41,.95))!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .pp{background:var(--pink)!important;color:#3A0F22!important}
 .turn i{background:var(--pink)!important;color:#3A0F22!important}
 .hud b#hP{color:#D94F86!important}
@@ -1004,7 +1006,7 @@ for(let i=0;i<55;i++)F.push({x:Math.random()*W,y:Math.random()*H,r:.8+Math.rando
 (function f(){cx.clearRect(0,0,W,H);cx.fillStyle='rgba(255,255,255,.75)';F.forEach(p=>{p.y+=p.v;p.d+=.01;p.x+=Math.sin(p.d)*.3;if(p.y>H+5){p.y=-5;p.x=Math.random()*W;}cx.globalAlpha=.35+p.r/5;cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.28);cx.fill();});requestAnimationFrame(f);})();})();
 </script>
 
-<div class="sky" aria-hidden="true"><div class="aurora"></div><div class="stars"></div><svg class="hills" viewBox="0 0 1200 260" preserveAspectRatio="none"><path d="M0 170 Q150 90 300 150 T620 130 T900 150 T1200 110 V260 H0Z" fill="#163E35"/><path d="M0 210 Q200 150 420 195 T820 185 T1200 170 V260 H0Z" fill="#1B4A3F"/><path d="M0 235 Q300 205 600 228 T1200 222 V260 H0Z" fill="#EAF2EE" opacity=".9"/><g fill="#0E2E27"><path d="M120 200 l18 -46 l18 46z"/><path d="M150 205 l13 -34 l13 34z"/><path d="M980 190 l20 -52 l20 52z"/><path d="M1015 196 l14 -36 l14 36z"/><path d="M640 212 l12 -30 l12 30z"/></g></svg></div>
+<div class="sky" aria-hidden="true"><div class="aurora"></div><div class="stars"></div><svg class="hills" viewBox="0 0 1200 260" preserveAspectRatio="none"><path d="M0 170 Q150 90 300 150 T620 130 T900 150 T1200 110 V260 H0Z" fill="#5E968C"/><path d="M0 210 Q200 150 420 195 T820 185 T1200 170 V260 H0Z" fill="#4C8378"/><path d="M0 235 Q300 205 600 228 T1200 222 V260 H0Z" fill="#3E7166"/><g fill="#24564A"><path d="M120 200 l18 -46 l18 46z"/><path d="M150 205 l13 -34 l13 34z"/><path d="M980 190 l20 -52 l20 52z"/><path d="M1015 196 l14 -36 l14 36z"/><path d="M640 212 l12 -30 l12 30z"/></g></svg></div>
 <canvas id="flakes" aria-hidden="true"></canvas>
 </body>
 </html>
