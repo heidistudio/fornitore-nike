@@ -182,6 +182,7 @@ body.host #stageWrap{display:none!important}
 .poster{appearance:none;border:0;width:100%;height:300px;cursor:pointer;color:#FFF7EC;font-family:var(--body);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:radial-gradient(120% 90% at 50% 20%,#1F5446 0%,#0F2A24 70%)}
 .poster .pl{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:linear-gradient(180deg,#FF6F63,#E8433A);box-shadow:0 6px 0 #9E2A24;padding-left:4px}
 .poster b{font-family:var(--display);font-stretch:118%;font-size:20px}.poster small{color:var(--muted)}
+.skfbout{display:block;text-align:center;padding:10px;font-size:14px;font-weight:700;color:#F2C14E;background:#0F2A24;text-decoration:none}
 .nikehero .credit{font-size:11px;color:var(--muted);margin:6px 2px 0}.nikehero .credit a{color:var(--warn)}
 body.host #nikeHero{display:none!important}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:5}
@@ -951,7 +952,7 @@ show('s-intro');route();
 
 /* modello Sketchfab caricato solo su richiesta */
 (function(){const b=document.getElementById('skfbBtn');if(!b)return;b.onclick=()=>{const w=document.getElementById('skfb');
-w.innerHTML='<iframe title="Sneaker Nike Air Max 720 Green Carbon Twist" allow="autoplay; fullscreen; xr-spatial-tracking" allowfullscreen src="https://sketchfab.com/models/7cfd0b2d6db14f05af6169a308fbad21/embed?autostart=1&ui_theme=dark&ui_infos=0&ui_watermark_link=0"></iframe>';};})();
+w.innerHTML='<iframe title="Sneaker Nike Air Max 720 Green Carbon Twist" allow="autoplay; fullscreen; xr-spatial-tracking" allowfullscreen src="https://sketchfab.com/models/7cfd0b2d6db14f05af6169a308fbad21/embed?autostart=1&ui_theme=dark&ui_infos=0&ui_watermark_link=0"></iframe><a class="skfbout" href="https://sketchfab.com/3d-models/sneaker-nike-air-max-720-green-carbon-twist-7cfd0b2d6db14f05af6169a308fbad21" target="_blank" rel="noopener nofollow">Non si vede? Apri il modello su Sketchfab ↗</a>';};})();
 /* neve leggera */
 (function(){const cv=document.getElementById('flakes');if(!cv||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cx=cv.getContext('2d');
 let W,H,F=[];const rs=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;};rs();addEventListener('resize',rs);
