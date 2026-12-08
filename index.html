@@ -292,6 +292,8 @@ body.host .santa{display:none}
 @keyframes gallop{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
 @keyframes tw2{from{opacity:.2;transform:scale(.6)}to{opacity:1;transform:scale(1.2)}}
 .legs{transform-box:fill-box;transform-origin:top center}
+.hud small{font-size:12px;font-weight:600;opacity:.7}.hud.late{animation:latep 1s ease-in-out infinite alternate}.hud.late b#hT{color:#E8132E!important}@keyframes latep{from{box-shadow:0 0 0 0 rgba(232,19,46,.0)}to{box-shadow:0 0 0 4px rgba(232,19,46,.45)}}
+.timeup{border-color:#E8132E!important;background:linear-gradient(180deg,#4A1420,#2A0E15)!important;font-size:16px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -301,7 +303,7 @@ body.host .santa{display:none}
     <div class="brand">Fornitore Nike <span>per un giorno</span></div>
     <div class="steps" aria-label="Avanzamento"><i id="p0"></i><i id="p1"></i><i id="p2"></i><i id="p3"></i></div>
   </header>
-  <div class="hud" id="hud" hidden><span>⏱ <b id="hT">0:00</b></span><span>Punti <b id="hP">0</b></span></div>
+  <div class="hud" id="hud" hidden><span>⏱ <b id="hT">15:00</b> <small>rimasti</small></span><span>Punti <b id="hP">0</b></span></div>
 
   <div id="nikeHero" class="nikehero">
     <div class="skfb" id="skfb"><button type="button" class="poster" id="skfbBtn"><span class="pl">▶</span><b>Guarda la Nike in 3D</b><small>Air Max 720 · tocca per caricare</small></button></div>
@@ -319,7 +321,7 @@ body.host .santa{display:none}
       <ol>
         <li>Scrivete il nome della squadra e nome e matricola di ogni giocatore (da 1 a 3).</li>
         <li>Affrontate 3 sfide: in ognuna c'è un riquadro <b>«Cosa fare»</b> con i passi da seguire.</li>
-        <li>Ogni risposta giusta vale punti. In più c'è un <b>bonus velocità</b>: il cronometro parte quando iniziate e si ferma alla fine. Più siete veloci, più punti.</li>
+        <li>Avete <b>al massimo 15 minuti</b>: il conto alla rovescia parte quando iniziate. Ogni risposta giusta vale punti, e c'è un <b>bonus velocità</b>: più tempo vi avanza, più punti. Allo scadere il gioco finisce e valgono i punti fatti fin lì.</li>
         <li>Alla fine registrate la presenza con il modulo: la vostra squadra entra da sola nella classifica sul proiettore. Vince chi ha più punti.</li>
       </ol>
     </div>
@@ -345,7 +347,7 @@ body.host .santa{display:none}
       <p class="muted" style="font-size:14px">Si può giocare da soli o in squadra su un solo telefono. In squadra: A fa la sfida 1, B la sfida 2, la 3 si fa insieme. Ogni sfida si gioca una volta sola.</p>
       <p class="err" id="err0"></p>
     </div>
-    <button class="btn" id="go1">Via! Parte il cronometro</button>
+    <button class="btn" id="go1">Via! Partono i 15 minuti</button>
   </section>
 
   <!-- ROUND 1 -->
@@ -491,6 +493,7 @@ body.host .santa{display:none}
 
   <!-- FINALE -->
   <section class="screen" id="s-end">
+    <div class="card timeup" id="timeUpMsg" hidden><b>⏰ Tempo scaduto!</b><br>I 15 minuti sono finiti: valgono i punti fatti fin qui. Ora registrate la presenza qui sotto.</div>
     <p class="kicker">Fine turno · ordine consegnato a Babbo Natale</p>
     <h2>La vostra sneaker per i bambini</h2>
     <div class="card">
@@ -573,7 +576,9 @@ body.host .santa{display:none}
 const $=id=>document.getElementById(id);
 const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 const score={r1:0,r2:0,r3:0,quiz:0,speed:0};let t0=0,tEnd=0;const fmt=x=>Math.floor(x/60)+':'+String(x%60).padStart(2,'0');
-setInterval(()=>{if(!t0)return;const sec=Math.round(((tEnd||Date.now())-t0)/1000);$('hT').textContent=fmt(sec);$('hP').textContent=score.r1+score.quiz+score.r2+score.r3+score.speed;},500);
+const LIMIT=900;let timeUp=false;
+setInterval(()=>{if(!t0)return;const sec=Math.round(((tEnd||Date.now())-t0)/1000);const left=Math.max(0,LIMIT-sec);$('hT').textContent=fmt(left);$('hud').classList.toggle('late',!tEnd&&left<=120);
+  if(!tEnd&&left<=0&&!timeUp){timeUp=true;finale();show('s-end');pushLive(4,true);$('timeUpMsg').hidden=false;}$('hP').textContent=score.r1+score.quiz+score.r2+score.r3+score.speed;},500);
 const team={name:'',a:'',b:''};
 function code(name,pts){ // codice di verifica: FNV-1a su nome+punti
   let h=2166136261;const str='lsl26|'+name.trim().toLowerCase()+'|'+pts;
@@ -950,7 +955,7 @@ function renderCfg(){
   $('cfg').querySelectorAll('.sw').forEach(b=>b.onclick=()=>{colors[b.dataset.k]=b.dataset.c;recolor();renderCfg();});
 }
 function finale(){
-  tEnd=Date.now();const sec=Math.round((tEnd-t0)/1000);score.speed=Math.max(0,Math.round(150-sec/4));
+  tEnd=Date.now();const sec=Math.round((tEnd-t0)/1000);score.speed=Math.max(0,Math.round(150*(1-Math.min(sec,LIMIT)/LIMIT)));
   const tot=score.r1+score.quiz+score.r2+score.r3+score.speed;$('tot').textContent=tot;
   $('teamEnd').textContent=team.name+' · '+[team.a,team.b,team.c].filter(Boolean).join(', ');const mats=[team.ma,team.mb,team.mc].filter(Boolean);$('code').textContent=code(team.name,tot);$('tkName').textContent=team.name;$('tkPts').textContent=tot;
   $('badge').textContent=tot>=320?'Sensei Toyota':tot>=200?'Capo linea Nike':'Stagista lean';
